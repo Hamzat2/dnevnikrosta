@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дневник роста</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #121212;
+  --dark: #1b1918;
+  --cream: #f3e8dc;
+  --beige: #e8d8c8;
+  --white: #f5ede5;
+  --muted: #b8aea6;
+  --ink: #171514;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Manrope', sans-serif;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+.hand { font-family: 'Caveat', cursive; }
+
+header {
+  height: 76px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #171615;
+  border-bottom: 1px solid #292625;
+}
+
+.logo {
+  font: 700 30px 'Caveat', cursive;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon { font-size: 30px; }
+
+nav { display: flex; gap: 35px; font-size: 13px; }
+nav a:hover { color: var(--beige); }
+
+.primary {
+  background: var(--cream);
+  color: var(--ink);
+  border: none;
+  border-radius: 40px;
+  padding: 14px 28px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+.primary:hover { transform: translateY(-3px); background: white; }
+
+.secondary {
+  background: #252220;
+  color: white;
+  border: 1px solid #514a45;
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+
+.hero {
+  min-height: 390px;
+  padding: 55px 10%;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 30px;
+}
+
+.hero h1 {
+  font: 700 clamp(65px, 8vw, 105px)/.85 'Caveat', cursive;
+  margin: 0 0 30px;
+}
+
+.hero p { color: #d0c8c0; line-height: 1.7; max-width: 390px; }
+
+.cat {
+  font-size: clamp(130px, 22vw, 250px);
+  text-align: center;
+  position: relative;
+  filter: grayscale(1);
+}
+
+.cat-note {
+  font: 26px 'Caveat', cursive;
+  color: var(--beige);
+  text-align: center;
+}
+
+.features {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 35px 7%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+  text-align: center;
+}
+
+.feature-icon { font-size: 35px; }
+.feature h3 { font-size: 15px; }
+.feature p { color: #716963; font-size: 13px; line-height: 1.6; }
+
+.demo {
+  padding: 65px 6%;
+  display: grid;
+  grid-template-columns: .8fr 2fr .8fr;
+  align-items: center;
+  gap: 25px;
+}
+
+.demo h2 { font: 38px 'Caveat', cursive; }
+.demo p { color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+.quote {
+  background: linear-gradient(145deg,#62564d,#211e1c);
+  border-radius: 15px;
+  padding: 30px 20px;
+  font: 30px 'Caveat', cursive;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+}
+
+.preview {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 13px;
+  padding: 22px;
+}
+
+.preview h3 { margin-top: 0; }
+
+.preview-item {
+  border: 1px solid #ded2c6;
+  border-radius: 10px;
+  padding: 13px;
+  margin: 10px 0;
+  font-size: 12px;
+}
+
+.preview-item small { color: #777; }
+
+footer {
+  padding: 35px 7%;
+  border-top: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* APP */
+
+#app { display: none; min-height: 100vh; background: var(--bg); }
+
+.app-header {
+  padding: 15px 25px;
+  border-bottom: 1px solid #37312d;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.back { background: none; border: none; color: white; font-size: 27px; }
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: calc(100vh - 65px);
+}
+
+.sidebar { padding: 25px 15px; border-right: 1px solid #37312d; }
+.sidebar .logo { font-size: 24px; margin: 0 10px 30px; }
+
+.side-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px;
+  margin-bottom: 7px;
+  border: none;
+  border-radius: 9px;
+  color: #e8ded5;
+  background: transparent;
+}
+.side-btn:hover, .side-btn.active { background: #302c29; }
+
+.content { padding: 35px; max-width: 1100px; width: 100%; margin: auto; }
+.content h1 { font: 45px 'Caveat', cursive; margin-top: 0; }
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.card {
+  background: #211e1c;
+  border: 1px solid #39332e;
+  border-radius: 13px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.card h3 { margin-top: 0; }
+.card p { color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+.tag {
+  color: #211e1c;
+  background: var(--beige);
+  border-radius: 20px;
+  padding: 4px 11px;
+  font-size: 11px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  background: #171514;
+  border: 1px solid #514940;
+  color: white;
+  border-radius: 9px;
+  margin: 8px 0 16px;
+  outline: none;
+}
+
+textarea { min-height: 180px; resize: vertical; line-height: 1.8; }
+label { color: var(--muted); font-size: 13px; }
+
+.editor {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 13px;
+  padding: 25px;
+}
+
+.editor input, .editor textarea {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid #d5c6b8;
+}
+
+.editor textarea { min-height: 300px; }
+.editor label { color: #62574f; }
+
+.editor .secondary {
+  color: var(--ink);
+  background: #e2d4c7;
+  border-color: #cbbcaf;
+}
+
+.editor .primary { background: #1c1917; color: white; }
+
+.editor-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.empty { text-align: center; color: var(--muted); padding: 60px 10px; }
+.profile-avatar { font-size: 55px; margin-bottom: 15px; }
+
+.auth-wrap {
+  max-width: 440px;
+  margin: 60px auto;
+  padding: 30px;
+  background: #211e1c;
+  border: 1px solid #39332e;
+  border-radius: 15px;
+}
+
+.auth-wrap h1 { font: 42px 'Caveat', cursive; }
+.hidden { display: none !important; }
+
+@media(max-width:850px) {
+  .hero { grid-template-columns: 1fr; text-align: center; }
+  .hero p { margin: auto auto 20px; }
+  .features { grid-template-columns: repeat(2,1fr); }
+  .demo { grid-template-columns: 1fr; }
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; border-bottom: 1px solid #37312d; display: flex; flex-wrap: wrap; gap: 5px; }
+  .sidebar .logo { width: 100%; }
+  .side-btn { width: auto; }
+}
+
+@media(max-width:550px) {
+  header { padding: 0 15px; height: auto; min-height: 65px; }
+  header nav { gap: 12px; font-size: 11px; }
+  header .logo { font-size: 23px; }
+  header .primary { padding: 10px 13px; font-size: 11px; }
+  .hero { padding: 50px 20px; }
+  .features { grid-template-columns: 1fr 1fr; padding: 25px 12px; }
+  .content { padding: 20px 14px; }
+  .app-header { padding: 12px; }
+  .quote { min-height: 180px; }
+  footer { flex-direction: column; }
+}
+
+html { scroll-behavior: smooth; }
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+
+<div id="landing">
+
+<header>
+  <div class="logo"><span class="logo-icon">▤</span> Дневник роста</div>
+  <nav>
+    <a href="#home">Главная</a>
+    <a href="#about">О проекте</a>
+    <a href="#" onclick="showAuth();return false">Войти</a>
+  </nav>
+  <button class="primary" onclick="openApp()">Начать писать</button>
+</header>
+
+<section class="hero" id="home">
+  <div>
+    <h1>Дневник<br>роста</h1>
+    <p>
+      Здесь не нужно быть идеальным.<br>
+      Просто будь собой. Пиши о том,<br>
+      что не получилось и что удалось.
+    </p>
+    <button class="primary" onclick="openApp()">Начать писать →</button>
+  </div>
+  <div>
+    <div class="cat">🐈‍⬛</div>
+    <div class="cat-note">«Не получилось (и это нормально)»</div>
+  </div>
+</section>
+
+<section class="features" id="about">
+  <div class="feature">
+    <div class="feature-icon">✎</div>
+    <h3>Пиши без осуждения</h3>
+    <p>Здесь нет идеальных людей. Только честные истории.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">♡</div>
+    <h3>Выпускай эмоции</h3>
+    <p>Неудачи — это тоже часть пути. Делись, что тяжело.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">▥</div>
+    <h3>Видь прогресс</h3>
+    <p>Со временем ты заметишь, как далеко уже прошёл.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">♧</div>
+    <h3>Будь частью сообщества</h3>
+    <p>Читай, вдохновляйся, поддерживай других.</p>
+  </div>
+</section>
+
+<section class="demo">
+  <div>
+    <h2>Твоё личное пространство для роста</h2>
+    <p>Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.</p>
+  </div>
+  <div class="preview">
+    <h3>▤ Мои записи</h3>
+    <div class="preview-item"><small>12 апреля 2025</small><br><b>Опять не получилось...</b><p>Сегодня провалил собеседование. Но это тоже опыт.</p></div>
+    <div class="preview-item"><small>8 апреля 2025</small><br><b>Планы и реальность</b><p>Ну бывает. Завтра попробую ещё раз.</p></div>
+    <div class="preview-item"><small>3 апреля 2025</small><br><b>Даже это — опыт</b><p>Я узнал, что не стоит делать.</p></div>
+  </div>
+  <div class="quote">«Неудача — это не конец, а просто другая глава истории» ♡</div>
+</section>
+
+<section style="text-align:center;padding:65px 20px">
+  <h1 class="hand" style="font-size:55px">Твой путь не обязан быть идеальным</h1>
+  <p style="color:var(--muted)">Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.</p>
+  <button class="primary" onclick="openApp()">Начать свою историю →</button>
+</section>
+
+<footer>
+  <div>
+    <div class="logo">▤ Дневник роста</div>
+    <p>Иногда неудача — это тоже победа.<br>Просто в другой форме.</p>
+  </div>
+  <div>Главная  О проекте  Сообщество  Контакты</div>
+  <div>© 2025 Дневник роста</div>
+</footer>
+
+</div>
+
+<!-- APPLICATION -->
+
+<div id="app">
+  <div class="app-header">
+    <button class="back" onclick="goBack()">←</button>
+    <div class="logo">▤ Дневник роста</div>
+  </div>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">Мой кабинет</div>
+      <button class="side-btn active" onclick="showPage('notes',this)">▤ Мои записи</button>
+      <button class="side-btn" onclick="showPage('community',this)">♧ Сообщество</button>
+      <button class="side-btn" onclick="showPage('settings',this)">⚙️ Настройки</button>
+      <button class="side-btn" onclick="showPage('profile',this)">☆ Профиль</button>
+      <button class="side-btn" onclick="showAuth()">↪️ Войти / Регистрация</button>
+    </aside>
+
+    <main class="content" id="page"></main>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let notes = loadJSON('growth_notes', []);
+let posts = loadJSON('growth_posts', []);
+let user = loadJSON('growth_user', { nickname: 'Гость', email: '' });
+let previousPage = 'notes';
+
+function saveNotes() { localStorage.setItem('growth_notes', JSON.stringify(notes)); }
+function savePosts() { localStorage.setItem('growth_posts', JSON.stringify(posts)); }
+function saveUser()  { localStorage.setItem('growth_user',  JSON.stringify(user));  }
+
+function openApp() {
+  $('landing').style.display = 'none';
+  $('app').style.display = 'block';
+  showPage('notes');
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  $('app').style.display = 'none';
+  $('landing').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function showPage(name, button) {
+  previousPage = name;
+
+  document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+  if (button) button.classList.add('active');
+
+  if (name === 'notes')     renderNotes();
+  if (name === 'community') renderCommunity();
+  if (name === 'settings')  renderSettings();
+  if (name === 'profile')   renderProfile();
+}
+
+function renderNotes() {
+  $('page').innerHTML = `
+    <div class="topline">
+      <h1>Мои записи</h1>
+      <button class="primary" onclick="newNote()">+ Новая запись</button>
+    </div>
+    <div id="notes-list"></div>
+  `;
+
+  const list = $('notes-list');
+
+  if (notes.length === 0) {
+    list.innerHTML = '<div class="empty">♡<h2 class="hand">Здесь пока пусто</h2><p>Создай свою первую запись. Не бойся быть собой.</p></div>';
+    return;
+  }
+
+  list.innerHTML = notes.map((n, i) => `
+    <div class="card">
+      <div class="topline">
+        <small style="color:var(--muted)">${n.date}</small>
+        <span class="tag">${escapeHTML(n.category || 'Личное')}</span>
+      </div>
+      <h3>${escapeHTML(n.title)}</h3>
+      <p>${escapeHTML(n.text.slice(0, 180))}${n.text.length > 180 ? '...' : ''}</p>
+      <button class="secondary" onclick="editNote(${i})">Открыть</button>
+      <button class="secondary" onclick="deleteNote(${i})">Удалить</button>
+    </div>
+  `).join('');
+}
+
+function newNote() { editNote(-1); }
+
+function editNote(index) {
+  const note = index === -1
+    ? { title: '', text: '', category: 'Личное', width: 100 }
+    : notes[index];
+
+  $('page').innerHTML = `
+    <div class="editor">
+      <div class="topline">
+        <h1>${index === -1 ? 'Новая запись' : 'Редактировать запись'}</h1>
+        <button class="secondary" onclick="showPage('notes')">← Назад</button>
+      </div>
+
+      <label>Название заметки</label>
+      <input id="note-title" maxlength="100" placeholder="Например: Мой сегодняшний день" value="${escapeAttr(note.title)}">
+
+      <label>Категория</label>
+      <select id="note-category">
+        ${['Личное','Работа','Учёба','Быт','Развитие','Другое']
+          .map(c => `<option ${note.category === c ? 'selected' : ''}>${c}</option>`)
+          .join('')}
+      </select>
+
+      <label>Текст заметки</label>
+      <textarea id="note-text" style="width:${note.width || 100}%;max-width:100%" placeholder="Пиши всё, что у тебя на душе...">${escapeHTML(note.text)}</textarea>
+
+      <label>Ширина текста: <span id="width-value">${note.width || 100}%</span></label>
+      <input type="range" min="40" max="100" value="${note.width || 100}" id="note-width" oninput="changeWidth(this.value)">
+
+      <div class="editor-actions">
+        <button class="primary" onclick="saveNote(${index})">Сохранить запись</button>
+        <button class="secondary" onclick="showPage('notes')">Отмена</button>
+      </div>
+    </div>
+  `;
+}
+
+function changeWidth(value) {
+  $('width-value').textContent = value + '%';
+  $('note-text').style.width = value + '%';
+}
+
+function saveNote(index) {
+  const title    = $('note-title').value.trim();
+  const text     = $('note-text').value;
+  const category = $('note-category').value;
+  const width    = Number($('note-width').value);
+
+  if (!title) {
+    alert('Придумай название заметки');
+    return;
+  }
+
+  const note = {
+    title, text, category, width,
+    date: new Date().toLocaleDateString('ru-RU')
+  };
+
+  if (index === -1) notes.unshift(note);
+  else notes[index] = note;
+
+  saveNotes();
+  showPage('notes');
+}
+
+function deleteNote(index) {
+  if (confirm('Удалить эту запись?')) {
+    notes.splice(index, 1);
+    saveNotes();
+    showPage('notes');
+  }
+}
+
+function renderCommunity() {
+  $('page').innerHTML = `
+    <div class="topline">
+      <h1>Сообщество</h1>
+      <button class="primary" onclick="newPost()">+ Поделиться историей</button>
+    </div>
+    <p style="color:var(--muted)">Здесь можно делиться неудачами, задавать вопросы и поддерживать друг друга.</p>
+    <div id="posts-list"></div>
+  `;
+
+  if (posts.length === 0) {
+    $('posts-list').innerHTML = '<div class="empty"><h2 class="hand">Ты можешь стать первым!</h2><p>Расскажи свою историю и попроси совета.</p></div>';
+    return;
+  }
+
+  $('posts-list').innerHTML = posts.map((p, i) => `
+    <div class="card">
+      <small style="color:var(--muted)">${escapeHTML(p.nickname)} · ${p.date}</small>
+      <h3>${escapeHTML(p.title)}</h3>
+      <p>${escapeHTML(p.text)}</p>
+      <button class="secondary" onclick="commentPost(${i})">♡ Поддержать / Комментарии (${p.comments.length})</button>
+      <div id="comments-${i}">
+        ${p.comments.map(c => `<p>♡ <b>${escapeHTML(c.name)}</b>: ${escapeHTML(c.text)}</p>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function newPost() {
+  $('page').innerHTML = `
+    <div class="card">
+      <h1>Моя история</h1>
+      <label>Заголовок</label>
+      <input id="post-title" placeholder="Что произошло?">
+      <label>Расскажи свою историю</label>
+      <textarea id="post-text" placeholder="Не бойся рассказывать честно..."></textarea>
+      <label>Какой совет тебе нужен?</label>
+      <input id="post-question" placeholder="Например: Как бы вы поступили?">
+      <button class="primary" onclick="publishPost()">Опубликовать</button>
+      <button class="secondary" onclick="showPage('community')">Назад</button>
+    </div>
+  `;
+}
+
+function publishPost() {
+  const title    = $('post-title').value.trim();
+  const text     = $('post-text').value.trim();
+  const question = $('post-question').value.trim();
+
+  if (!title || !text) {
+    alert('Заполни заголовок и текст истории');
+    return;
+  }
+
+  posts.unshift({
+    title, text, question,
+    nickname: user.nickname || 'Гость',
+    date: new Date().toLocaleDateString('ru-RU'),
+    comments: []
+  });
+
+  savePosts();
+  showPage('community');
+}
+
+function commentPost(index) {
+  const text = prompt('Напиши слова поддержки или свой совет:');
+  if (!text || !text.trim()) return;
+
+  posts[index].comments.push({
+    name: user.nickname || 'Гость',
+    text: text.trim()
+  });
+
+  savePosts();
+  showPage('community');
+}
+
+function renderSettings() {
+  $('page').innerHTML = `
+    <h1>Настройки</h1>
+    <div class="card">
+      <h3>Основные настройки</h3>
+      <label>Язык интерфейса</label>
+      <select id="language">
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+      <button class="primary" onclick="changeLanguage()">Сохранить язык</button>
+    </div>
+    <div class="card">
+      <h3>Изменить профиль</h3>
+      <label>Никнейм</label>
+      <input id="setting-nickname" value="${escapeAttr(user.nickname)}">
+      <label>Электронная почта</label>
+      <input id="setting-email" type="email" value="${escapeAttr(user.email)}">
+      <label>О себе</label>
+      <textarea id="setting-bio">${escapeHTML(user.bio || '')}</textarea>
+      <button class="primary" onclick="saveSettings()">Сохранить изменения</button>
+    </div>
+  `;
+}
+
+function saveSettings() {
+  const nickname = $('setting-nickname').value.trim();
+  const email    = $('setting-email').value.trim();
+
+  if (!nickname) {
+    alert('Введите никнейм');
+    return;
+  }
+
+  user.nickname = nickname;
+  user.email = email;
+  user.bio   = $('setting-bio').value;
+
+  saveUser();
+  alert('Настройки сохранены!');
+  showPage('settings');
+}
+
+function changeLanguage() {
+  const language = $('language').value;
+  localStorage.setItem('growth_language', language);
+  alert(language === 'ru'
+    ? 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.'
+    : 'English selected. Full translation needs to be added.');
+}
+
+function renderProfile() {
+  $('page').innerHTML = `
+    <h1>Мой профиль</h1>
+    <div class="card">
+      <div class="profile-avatar">🐈‍⬛</div>
+      <h2>${escapeHTML(user.nickname)}</h2>
+      <p>${escapeHTML(user.email || 'Почта не указана')}</p>
+      <p>${escapeHTML(user.bio || 'Пока ничего не рассказано о себе.')}</p>
+      <button class="primary" onclick="showPage('settings')">Редактировать профиль</button>
+    </div>
+  `;
+}
+
+function showAuth() {
+  $('landing').style.display = 'none';
+  $('app').style.display = 'block';
+
+  $('page').innerHTML = `
+    <div class="auth-wrap">
+      <button class="back" onclick="showPage('notes')">←</button>
+      <h1>Добро пожаловать ♡</h1>
+      <p style="color:var(--muted)">Твоё пространство для роста.</p>
+      <div style="display:flex;gap:10px">
+        <button class="secondary" onclick="authMode('login')">Войти</button>
+        <button class="secondary" onclick="authMode('register')">Регистрация</button>
+      </div>
+
+      <div id="auth-fields"></div>
+    </div>
+  `;
+
+  authMode('register');
+}
+
+function authMode(mode) {
+  $('auth-fields').innerHTML = `
+    <label>Никнейм</label>
+    <input id="auth-name" placeholder="Как тебя называть?" value="${escapeAttr(user.nickname === 'Гость' ? '' : user.nickname)}">
+    <label>Электронная почта</label>
+    <input id="auth-email" type="email" placeholder="example@mail.com" value="${escapeAttr(user.email)}">
+    <label>Пароль</label>
+    <input id="auth-password" type="password" placeholder="Введите пароль">
+    <button class="primary" onclick="submitAuth('${mode}')">
+      ${mode === 'login' ? 'Войти в аккаунт' : 'Создать аккаунт'}
+    </button>
+    <p style="font-size:11px;color:var(--muted)">
+      Демонстрационная форма. Для настоящей регистрации необходимо подключить сервер авторизации.
+    </p>
+  `;
+}
+
+function submitAuth(mode) {
+  const nickname = $('auth-name').value.trim();
+  const email    = $('auth-email').value.trim();
+  const password = $('auth-password').value;
+
+  if (!email || !email.includes('@') || !password || password.length < 6) {
+    alert('Введите корректную почту и пароль (не менее 6 символов)');
+    return;
+  }
+
+  if (mode === 'register' && !nickname) {
+    alert('Введите никнейм');
+    return;
+  }
+
+  if (nickname) user.nickname = nickname;
+  user.email = email;
+
+  saveUser();
+  alert(mode === 'login' ? 'Демонстрационный вход выполнен!' : 'Данные профиля сохранены!');
+  showPage('notes');
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+function escapeAttr(value) { return escapeHTML(value); }
+</script>
+
+</body>
+</html>
