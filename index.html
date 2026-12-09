@@ -66,6 +66,47 @@ nav a:hover { color: var(--beige); }
 
 .primary:hover { transform: translateY(-3px); background: white; }
 
+.header-actions { display: flex; align-items: center; gap: 12px; }
+
+.auth-btn {
+  background: var(--beige);
+  color: var(--ink);
+  border: none;
+  border-radius: 40px;
+  padding: 14px 28px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  box-shadow: 0 0 0 2px rgba(243,232,220,.12), 0 8px 24px rgba(243,232,220,.10);
+  transition: .25s;
+}
+
+.auth-btn:hover {
+  transform: translateY(-3px);
+  background: var(--cream);
+  box-shadow: 0 0 0 2px rgba(243,232,220,.3), 0 12px 30px rgba(243,232,220,.18);
+}
+
+.avatar-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--beige);
+  background: #2a2623;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .25s;
+  color: var(--cream);
+}
+
+.avatar-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: var(--cream);
+}
+
 .secondary {
   background: #252220;
   color: white;
@@ -201,8 +242,10 @@ footer {
   border-radius: 9px;
   color: #e8ded5;
   background: transparent;
+  transition: background .2s, color .2s, transform .2s;
 }
 .side-btn:hover, .side-btn.active { background: #302c29; }
+.side-btn:active { transform: scale(.98); }
 
 .content { padding: 35px; max-width: 1100px; width: 100%; margin: auto; }
 .content h1 { font: 45px 'Caveat', cursive; margin-top: 0; }
@@ -289,6 +332,13 @@ label { color: var(--muted); font-size: 13px; }
 .auth-wrap h1 { font: 42px 'Caveat', cursive; }
 .hidden { display: none !important; }
 
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeSlideIn .35s cubic-bezier(.2,.7,.2,1) both; }
+
 @media(max-width:850px) {
   .hero { grid-template-columns: 1fr; text-align: center; }
   .hero p { margin: auto auto 20px; }
@@ -301,10 +351,13 @@ label { color: var(--muted); font-size: 13px; }
 }
 
 @media(max-width:550px) {
-  header { padding: 0 15px; height: auto; min-height: 65px; }
+  header { padding: 0 15px; height: auto; min-height: 65px; flex-wrap: wrap; gap: 8px; }
   header nav { gap: 12px; font-size: 11px; }
   header .logo { font-size: 23px; }
   header .primary { padding: 10px 13px; font-size: 11px; }
+  .auth-btn { padding: 10px 13px; font-size: 11px; }
+  .avatar-btn { width: 38px; height: 38px; font-size: 16px; }
+  .header-actions { gap: 8px; }
   .hero { padding: 50px 20px; }
   .features { grid-template-columns: 1fr 1fr; padding: 25px 12px; }
   .content { padding: 20px 14px; }
@@ -324,81 +377,85 @@ html { scroll-behavior: smooth; }
 <div id="landing">
 
 <header>
-  <div class="logo"><span class="logo-icon">▤</span> Дневник роста</div>
+  <div class="logo"><span class="logo-icon">▤</span> <span data-i18n="logo_text">Дневник роста</span></div>
   <nav>
-    <a href="#home">Главная</a>
-    <a href="#about">О проекте</a>
-    <a href="#" onclick="showAuth();return false">Войти</a>
+    <a href="#home" data-i18n="nav_home">Главная</a>
+    <a href="#about" data-i18n="nav_about">О проекте</a>
   </nav>
-  <button class="primary" onclick="openApp()">Начать писать</button>
+  <div class="header-actions">
+    <button class="primary" onclick="openApp()" data-i18n="nav_start">Начать писать</button>
+    <span id="auth-slot">
+      <button class="auth-btn" onclick="showAuth()" data-i18n="nav_login">Войти</button>
+    </span>
+  </div>
 </header>
 
 <section class="hero" id="home">
   <div>
-    <h1>Дневник<br>роста</h1>
-    <p>
+    <h1 data-i18n="hero_title">Дневник<br>роста</h1>
+    <p data-i18n="hero_p">
       Здесь не нужно быть идеальным.<br>
       Просто будь собой. Пиши о том,<br>
       что не получилось и что удалось.
     </p>
-    <button class="primary" onclick="openApp()">Начать писать →</button>
+    <button class="primary" onclick="openApp()" data-i18n="hero_btn">Начать писать →</button>
   </div>
   <div>
     <div class="cat">🐈‍⬛</div>
-    <div class="cat-note">«Не получилось (и это нормально)»</div>
+    <div class="cat-note" data-i18n="cat_note">«Не получилось (и это нормально)»</div>
   </div>
 </section>
 
 <section class="features" id="about">
   <div class="feature">
     <div class="feature-icon">✎</div>
-    <h3>Пиши без осуждения</h3>
-    <p>Здесь нет идеальных людей. Только честные истории.</p>
+    <h3 data-i18n="feat1_title">Пиши без осуждения</h3>
+    <p data-i18n="feat1_p">Здесь нет идеальных людей. Только честные истории.</p>
   </div>
   <div class="feature">
     <div class="feature-icon">♡</div>
-    <h3>Выпускай эмоции</h3>
-    <p>Неудачи — это тоже часть пути. Делись, что тяжело.</p>
+    <h3 data-i18n="feat2_title">Выпускай эмоции</h3>
+    <p data-i18n="feat2_p">Неудачи — это тоже часть пути. Делись, что тяжело.</p>
   </div>
   <div class="feature">
     <div class="feature-icon">▥</div>
-    <h3>Видь прогресс</h3>
-    <p>Со временем ты заметишь, как далеко уже прошёл.</p>
+    <h3 data-i18n="feat3_title">Видь прогресс</h3>
+    <p data-i18n="feat3_p">Со временем ты заметишь, как далеко уже прошёл.</p>
   </div>
   <div class="feature">
     <div class="feature-icon">♧</div>
-    <h3>Будь частью сообщества</h3>
-    <p>Читай, вдохновляйся, поддерживай других.</p>
+    <h3 data-i18n="feat4_title">Будь частью сообщества</h3>
+    <p data-i18n="feat4_p">Читай, вдохновляйся, поддерживай других.</p>
   </div>
 </section>
 
 <section class="demo">
   <div>
-    <h2>Твоё личное пространство для роста</h2>
-    <p>Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.</p>
+    <h2 data-i18n="demo_title">Твоё личное пространство для роста</h2>
+    <p data-i18n="demo_p">Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.</p>
   </div>
   <div class="preview">
-    <h3>▤ Мои записи</h3>
-    <div class="preview-item"><small>12 апреля 2025</small><br><b>Опять не получилось...</b><p>Сегодня провалил собеседование. Но это тоже опыт.</p></div>
-    <div class="preview-item"><small>8 апреля 2025</small><br><b>Планы и реальность</b><p>Ну бывает. Завтра попробую ещё раз.</p></div>
-    <div class="preview-item"><small>3 апреля 2025</small><br><b>Даже это — опыт</b><p>Я узнал, что не стоит делать.</p></div>
+    <h3 data-i18n="preview_title">▤ Мои записи</h3>
+    <div class="preview-item"><small data-i18n="prev_date1">12 апреля 2025</small><br><b data-i18n="prev_title1">Опять не получилось...</b><p data-i18n="prev_p1">Сегодня провалил собеседование. Но это тоже опыт.</p></div>
+    <div class="preview-item"><small data-i18n="prev_date2">8 апреля 2025</small><br><b data-i18n="prev_title2">Планы и реальность</b><p data-i18n="prev_p2">Ну бывает. Завтра попробую ещё раз.</p></div>
+    <div class="preview-item"><small data-i18n="prev_date3">3 апреля 2025</small><br><b data-i18n="prev_title3">Даже это — опыт</b><p data-i18n="prev_p3">Я узнал, что не стоит делать.</p></div>
   </div>
-  <div class="quote">«Неудача — это не конец, а просто другая глава истории» ♡</div>
+  <div class="quote" data-i18n="quote">«Неудача — это не конец, а просто другая глава истории» ♡</div>
 </section>
 
 <section style="text-align:center;padding:65px 20px">
-  <h1 class="hand" style="font-size:55px">Твой путь не обязан быть идеальным</h1>
-  <p style="color:var(--muted)">Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.</p>
-  <button class="primary" onclick="openApp()">Начать свою историю →</button>
+  <h1 class="hand" style="font-size:55px" data-i18n="cta_title">Твой путь не обязан быть идеальным</h1>
+  <p style="color:var(--muted)" data-i18n="cta_p">Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.</p>
+  <button class="primary" onclick="openApp()" data-i18n="cta_btn">Начать свою историю →</button>
 </section>
 
 <footer>
   <div>
-    <div class="logo">▤ Дневник роста</div>
-    <p>Иногда неудача — это тоже победа.<br>Просто в другой форме.</p>
+    <div class="logo">▤ <span data-i18n="logo_text">Дневник роста</span></div>
+    <p data-i18n="footer_desc">Иногда неудача — это тоже победа.<br>Просто в другой форме.</p>
   </div>
-  <div>Главная  О проекте  Сообщество  Контакты</div>
-  <div>© 2025 Дневник роста</div>
+  <div data-i18n="footer_nav">Главная  О проекте  Сообщество  Контакты</div>
+  <div data-i18n="footer_copy">© 2025 Дневник роста</div>
 </footer>
 
 </div>
@@ -408,17 +465,17 @@ html { scroll-behavior: smooth; }
 <div id="app">
   <div class="app-header">
     <button class="back" onclick="goBack()">←</button>
-    <div class="logo">▤ Дневник роста</div>
+    <div class="logo">▤ <span data-i18n="logo_text">Дневник роста</span></div>
   </div>
 
   <div class="app-layout">
     <aside class="sidebar">
-      <div class="logo">Мой кабинет</div>
-      <button class="side-btn active" onclick="showPage('notes',this)">▤ Мои записи</button>
-      <button class="side-btn" onclick="showPage('community',this)">♧ Сообщество</button>
-      <button class="side-btn" onclick="showPage('settings',this)">⚙️ Настройки</button>
-      <button class="side-btn" onclick="showPage('profile',this)">☆ Профиль</button>
-      <button class="side-btn" onclick="showAuth()">↪️ Войти / Регистрация</button>
+      <div class="logo" data-i18n="cab_title">Мой кабинет</div>
+      <button class="side-btn active" onclick="showPage('notes',this)">▤ <span data-i18n="side_notes">Мои записи</span></button>
+      <button class="side-btn" onclick="showPage('community',this)">♧ <span data-i18n="side_comm">Сообщество</span></button>
+      <button class="side-btn" onclick="showPage('settings',this)">&#9881;&#65038; <span data-i18n="side_settings">Настройки</span></button>
+      <button class="side-btn" onclick="showPage('profile',this)">☆ <span data-i18n="side_profile">Профиль</span></button>
+      <button class="side-btn" id="sidebar-auth" onclick="showAuth()">&#8618;&#65038; <span data-i18n="side_auth">Войти / Регистрация</span></button>
     </aside>
 
     <main class="content" id="page"></main>
@@ -428,6 +485,255 @@ html { scroll-behavior: smooth; }
 <script>
 const $ = id => document.getElementById(id);
 
+// --- Localization Dictionary ---
+const i18n = {
+  ru: {
+    logo_text: 'Дневник роста',
+    nav_home: 'Главная',
+    nav_about: 'О проекте',
+    nav_start: 'Начать писать',
+    nav_login: 'Войти',
+    hero_title: 'Дневник<br>роста',
+    hero_p: 'Здесь не нужно быть идеальным.<br>Просто будь собой. Пиши о том,<br>что не получилось и что удалось.',
+    hero_btn: 'Начать писать →',
+    cat_note: '«Не получилось (и это нормально)»',
+    feat1_title: 'Пиши без осуждения',
+    feat1_p: 'Здесь нет идеальных людей. Только честные истории.',
+    feat2_title: 'Выпускай эмоции',
+    feat2_p: 'Неудачи — это тоже часть пути. Делись, что тяжело.',
+    feat3_title: 'Видь прогресс',
+    feat3_p: 'Со временем ты заметишь, как далеко уже прошёл.',
+    feat4_title: 'Будь частью сообщества',
+    feat4_p: 'Читай, вдохновляйся, поддерживай других.',
+    demo_title: 'Твоё личное пространство для роста',
+    demo_p: 'Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.',
+    preview_title: '▤ Мои записи',
+    prev_date1: '12 апреля 2025', prev_title1: 'Опять не получилось...', prev_p1: 'Сегодня провалил собеседование. Но это тоже опыт.',
+    prev_date2: '8 апреля 2025', prev_title2: 'Планы и реальность', prev_p2: 'Ну бывает. Завтра попробую ещё раз.',
+    prev_date3: '3 апреля 2025', prev_title3: 'Даже это — опыт', prev_p3: 'Я узнал, что не стоит делать.',
+    quote: '«Неудача — это не конец, а просто другая глава истории» ♡',
+    cta_title: 'Твой путь не обязан быть идеальным',
+    cta_p: 'Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.',
+    cta_btn: 'Начать свою историю →',
+    footer_desc: 'Иногда неудача — это тоже победа.<br>Просто в другой форме.',
+    footer_nav: 'Главная  О проекте  Сообщество  Контакты',
+    footer_copy: '© 2025 Дневник роста',
+    cab_title: 'Мой кабинет',
+    side_notes: 'Мои записи',
+    side_comm: 'Сообщество',
+    side_settings: 'Настройки',
+    side_profile: 'Профиль',
+    side_auth: 'Войти / Регистрация',
+    notes_title: 'Мои записи',
+    notes_new: '+ Новая запись',
+    notes_empty_title: 'Здесь пока пусто',
+    notes_empty_p: 'Создай свою первую запись. Не бойся быть собой.',
+    notes_open: 'Открыть',
+    notes_delete: 'Удалить',
+    notes_edit: 'Редактировать запись',
+    notes_create: 'Новая запись',
+    notes_back: '← Назад',
+    notes_title_lbl: 'Название заметки',
+    notes_title_ph: 'Например: Мой сегодняшний день',
+    notes_cat_lbl: 'Категория',
+    notes_text_lbl: 'Текст заметки',
+    notes_text_ph: 'Пиши всё, что у тебя на душе...',
+    notes_width_lbl: 'Ширина текста: ',
+    notes_save: 'Сохранить запись',
+    notes_cancel: 'Отмена',
+    cat_personal: 'Личное',
+    cat_work: 'Работа',
+    cat_study: 'Учёба',
+    cat_life: 'Быт',
+    cat_growth: 'Развитие',
+    cat_other: 'Другое',
+    comm_title: 'Сообщество',
+    comm_new: '+ Поделиться историей',
+    comm_desc: 'Здесь можно делиться неудачами, задавать вопросы и поддерживать друг друга.',
+    comm_empty_title: 'Ты можешь стать первым!',
+    comm_empty_p: 'Расскажи свою историю и попроси совета.',
+    comm_support: '♡ Поддержать / Комментарии',
+    comm_post_title: 'Моя история',
+    comm_post_lbl_title: 'Заголовок',
+    comm_post_ph_title: 'Что произошло?',
+    comm_post_lbl_text: 'Расскажи свою историю',
+    comm_post_ph_text: 'Не бойся рассказывать честно...',
+    comm_post_lbl_q: 'Какой совет тебе нужен?',
+    comm_post_ph_q: 'Например: Как бы вы поступили?',
+    comm_post_pub: 'Опубликовать',
+    comm_post_back: 'Назад',
+    set_title: 'Настройки',
+    set_main: 'Основные настройки',
+    set_lang: 'Язык интерфейса',
+    set_lang_ru: 'Русский',
+    set_lang_en: 'English',
+    set_save_lang: 'Сохранить язык',
+    set_edit_prof: 'Изменить профиль',
+    set_nick: 'Никнейм',
+    set_email: 'Электронная почта',
+    set_bio: 'О себе',
+    set_save_changes: 'Сохранить изменения',
+    prof_title: 'Мой профиль',
+    prof_no_email: 'Почта не указана',
+    prof_no_bio: 'Пока ничего не рассказано о себе.',
+    prof_edit: 'Редактировать профиль',
+    auth_welcome: 'Добро пожаловать ♡',
+    auth_desc: 'Твоё пространство для роста.',
+    auth_login_btn: 'Войти',
+    auth_reg_btn: 'Регистрация',
+    auth_nick: 'Никнейм',
+    auth_nick_ph: 'Как тебя называть?',
+    auth_email: 'Электронная почта',
+    auth_pass: 'Пароль',
+    auth_pass_ph: 'Введите пароль',
+    auth_submit_login: 'Войти в аккаунт',
+    auth_submit_reg: 'Создать аккаунт',
+    auth_demo_note: 'Демонстрационная форма. Для настоящей регистрации необходимо подключить сервер авторизации.',
+    alert_title: 'Придумай название заметки',
+    alert_del: 'Удалить эту запись?',
+    alert_pub: 'Заполни заголовок и текст истории',
+    alert_nick: 'Введите никнейм',
+    alert_saved: 'Настройки сохранены!',
+    alert_lang_ru: 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.',
+    alert_lang_en: 'English selected. Full translation needs to be added.',
+    alert_invalid_auth: 'Введите корректную почту и пароль (не менее 6 символов)',
+    alert_auth_success: 'Демонстрационный вход выполнен!',
+    alert_reg_success: 'Данные профиля сохранены!',
+    comm_prompt: 'Напиши слова поддержки или свой совет:',
+    guest: 'Гость'
+  },
+  en: {
+    logo_text: 'Growth Diary',
+    nav_home: 'Home',
+    nav_about: 'About',
+    nav_start: 'Start writing',
+    nav_login: 'Log in',
+    hero_title: 'Growth<br>Diary',
+    hero_p: 'Here you don\'t have to be perfect.<br>Just be yourself. Write about what<br>didn\'t work and what did.',
+    hero_btn: 'Start writing →',
+    cat_note: '"Didn\'t work out (and that\'s okay)"',
+    feat1_title: 'Write without judgment',
+    feat1_p: 'There are no perfect people here. Only honest stories.',
+    feat2_title: 'Release emotions',
+    feat2_p: 'Failures are also part of the journey. Share what\'s hard.',
+    feat3_title: 'See progress',
+    feat3_p: 'Over time, you will notice how far you have come.',
+    feat4_title: 'Be part of the community',
+    feat4_p: 'Read, get inspired, support others.',
+    demo_title: 'Your personal space for growth',
+    demo_p: 'Write about failures, doubts, victories and small steps. Here you will find support and motivation.',
+    preview_title: '▤ My notes',
+    prev_date1: 'April 12, 2025', prev_title1: 'Failed again...', prev_p1: 'I failed the interview today. But it\'s also an experience.',
+    prev_date2: 'April 8, 2025', prev_title2: 'Plans and reality', prev_p2: 'It happens. I\'ll try again tomorrow.',
+    prev_date3: 'April 3, 2025', prev_title3: 'Even this is experience', prev_p3: 'I learned what not to do.',
+    quote: '"Failure is not the end, just another chapter of the story" ♡',
+    cta_title: 'Your path doesn\'t have to be perfect',
+    cta_p: 'Every mistake, every small victory and every new day is part of your story.',
+    cta_btn: 'Start your story →',
+    footer_desc: 'Sometimes failure is also a victory.<br>Just in a different form.',
+    footer_nav: 'Home  About  Community  Contacts',
+    footer_copy: '© 2025 Growth Diary',
+    cab_title: 'My Cabinet',
+    side_notes: 'My notes',
+    side_comm: 'Community',
+    side_settings: 'Settings',
+    side_profile: 'Profile',
+    side_auth: 'Log in / Register',
+    notes_title: 'My notes',
+    notes_new: '+ New note',
+    notes_empty_title: 'It\'s empty here',
+    notes_empty_p: 'Create your first note. Don\'t be afraid to be yourself.',
+    notes_open: 'Open',
+    notes_delete: 'Delete',
+    notes_edit: 'Edit note',
+    notes_create: 'New note',
+    notes_back: '← Back',
+    notes_title_lbl: 'Note title',
+    notes_title_ph: 'For example: My today',
+    notes_cat_lbl: 'Category',
+    notes_text_lbl: 'Note text',
+    notes_text_ph: 'Write everything on your mind...',
+    notes_width_lbl: 'Text width: ',
+    notes_save: 'Save note',
+    notes_cancel: 'Cancel',
+    cat_personal: 'Personal',
+    cat_work: 'Work',
+    cat_study: 'Study',
+    cat_life: 'Everyday life',
+    cat_growth: 'Development',
+    cat_other: 'Other',
+    comm_title: 'Community',
+    comm_new: '+ Share story',
+    comm_desc: 'Here you can share failures, ask questions and support each other.',
+    comm_empty_title: 'You can be the first!',
+    comm_empty_p: 'Tell your story and ask for advice.',
+    comm_support: '♡ Support / Comments',
+    comm_post_title: 'My story',
+    comm_post_lbl_title: 'Title',
+    comm_post_ph_title: 'What happened?',
+    comm_post_lbl_text: 'Tell your story',
+    comm_post_ph_text: 'Don\'t be afraid to tell honestly...',
+    comm_post_lbl_q: 'What advice do you need?',
+    comm_post_ph_q: 'For example: What would you do?',
+    comm_post_pub: 'Publish',
+    comm_post_back: 'Back',
+    set_title: 'Settings',
+    set_main: 'Main settings',
+    set_lang: 'Interface language',
+    set_lang_ru: 'Русский',
+    set_lang_en: 'English',
+    set_save_lang: 'Save language',
+    set_edit_prof: 'Edit profile',
+    set_nick: 'Nickname',
+    set_email: 'Email',
+    set_bio: 'About me',
+    set_save_changes: 'Save changes',
+    prof_title: 'My profile',
+    prof_no_email: 'Email not specified',
+    prof_no_bio: 'Nothing told about yourself yet.',
+    prof_edit: 'Edit profile',
+    auth_welcome: 'Welcome ♡',
+    auth_desc: 'Your space for growth.',
+    auth_login_btn: 'Log in',
+    auth_reg_btn: 'Register',
+    auth_nick: 'Nickname',
+    auth_nick_ph: 'What should I call you?',
+    auth_email: 'Email',
+    auth_pass: 'Password',
+    auth_pass_ph: 'Enter password',
+    auth_submit_login: 'Log in to account',
+    auth_submit_reg: 'Create account',
+    auth_demo_note: 'Demo form. Real registration requires an auth server.',
+    alert_title: 'Think of a note title',
+    alert_del: 'Delete this note?',
+    alert_pub: 'Fill in the title and story text',
+    alert_nick: 'Enter a nickname',
+    alert_saved: 'Settings saved!',
+    alert_lang_ru: 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.',
+    alert_lang_en: 'English selected. Full translation needs to be added.',
+    alert_invalid_auth: 'Enter a valid email and password (at least 6 characters)',
+    alert_auth_success: 'Demo login completed!',
+    alert_reg_success: 'Profile data saved!',
+    comm_prompt: 'Write words of support or your advice:',
+    guest: 'Guest'
+  }
+};
+
+let currentLang = localStorage.getItem('growth_language') || 'ru';
+const t = (key) => i18n[currentLang][key] || key;
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[currentLang][key]) {
+      el.innerHTML = i18n[currentLang][key];
+    }
+  });
+  const langSelect = $('language');
+  if (langSelect) langSelect.value = currentLang;
+}
+
+// --- Core Logic ---
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -446,16 +752,54 @@ function saveNotes() { localStorage.setItem('growth_notes', JSON.stringify(notes
 function savePosts() { localStorage.setItem('growth_posts', JSON.stringify(posts)); }
 function saveUser()  { localStorage.setItem('growth_user',  JSON.stringify(user));  }
 
-function openApp() {
+function animatePage() {
+  const p = $('page');
+  if (!p) return;
+  p.classList.remove('fade-in');
+  void p.offsetWidth;
+  p.classList.add('fade-in');
+}
+
+function animateApp() {
+  const app = $('app');
+  if (!app) return;
+  app.classList.remove('fade-in');
+  void app.offsetWidth;
+  app.classList.add('fade-in');
+}
+
+function updateAuthUI() {
+  const slot = $('auth-slot');
+  if (slot) {
+    if (user.loggedIn) {
+      const initial = (user.nickname || 'G').trim().charAt(0).toUpperCase() || 'G';
+      slot.innerHTML = `<button class="avatar-btn" onclick="openApp('profile')" title="${escapeAttr(user.nickname)}">${escapeHTML(initial)}</button>`;
+    } else {
+      slot.innerHTML = `<button class="auth-btn" onclick="showAuth()" data-i18n="nav_login">${t('nav_login')}</button>`;
+    }
+  }
+  const sideAuth = $('sidebar-auth');
+  if (sideAuth) {
+    sideAuth.style.display = user.loggedIn ? 'none' : '';
+    sideAuth.innerHTML = `&#8618;&#65038; <span data-i18n="side_auth">${t('side_auth')}</span>`;
+  }
+}
+
+function openApp(page = 'notes') {
   $('landing').style.display = 'none';
   $('app').style.display = 'block';
-  showPage('notes');
+  showPage(page);
   window.scrollTo(0, 0);
+  animateApp();
 }
 
 function goBack() {
   $('app').style.display = 'none';
   $('landing').style.display = 'block';
+  const l = $('landing');
+  l.classList.remove('fade-in');
+  void l.offsetWidth;
+  l.classList.add('fade-in');
   window.scrollTo(0, 0);
 }
 
@@ -463,7 +807,12 @@ function showPage(name, button) {
   previousPage = name;
 
   document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
-  if (button) button.classList.add('active');
+  if (button) {
+    button.classList.add('active');
+  } else {
+    const match = [...document.querySelectorAll('.side-btn')].find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
+    if (match) match.classList.add('active');
+  }
 
   if (name === 'notes')     renderNotes();
   if (name === 'community') renderCommunity();
@@ -471,11 +820,23 @@ function showPage(name, button) {
   if (name === 'profile')   renderProfile();
 }
 
+function getCategoryName(cat) {
+  const map = {
+    'Личное': 'cat_personal',
+    'Работа': 'cat_work',
+    'Учёба': 'cat_study',
+    'Быт': 'cat_life',
+    'Развитие': 'cat_growth',
+    'Другое': 'cat_other'
+  };
+  return t(map[cat] || 'cat_other');
+}
+
 function renderNotes() {
   $('page').innerHTML = `
     <div class="topline">
-      <h1>Мои записи</h1>
-      <button class="primary" onclick="newNote()">+ Новая запись</button>
+      <h1>${t('notes_title')}</h1>
+      <button class="primary" onclick="newNote()">${t('notes_new')}</button>
     </div>
     <div id="notes-list"></div>
   `;
@@ -483,7 +844,8 @@ function renderNotes() {
   const list = $('notes-list');
 
   if (notes.length === 0) {
-    list.innerHTML = '<div class="empty">♡<h2 class="hand">Здесь пока пусто</h2><p>Создай свою первую запись. Не бойся быть собой.</p></div>';
+    list.innerHTML = `<div class="empty">♡<h2 class="hand">${t('notes_empty_title')}</h2><p>${t('notes_empty_p')}</p></div>`;
+    animatePage();
     return;
   }
 
@@ -491,14 +853,16 @@ function renderNotes() {
     <div class="card">
       <div class="topline">
         <small style="color:var(--muted)">${n.date}</small>
-        <span class="tag">${escapeHTML(n.category || 'Личное')}</span>
+        <span class="tag">${getCategoryName(n.category || 'Личное')}</span>
       </div>
       <h3>${escapeHTML(n.title)}</h3>
       <p>${escapeHTML(n.text.slice(0, 180))}${n.text.length > 180 ? '...' : ''}</p>
-      <button class="secondary" onclick="editNote(${i})">Открыть</button>
-      <button class="secondary" onclick="deleteNote(${i})">Удалить</button>
+      <button class="secondary" onclick="editNote(${i})">${t('notes_open')}</button>
+      <button class="secondary" onclick="deleteNote(${i})">${t('notes_delete')}</button>
     </div>
   `).join('');
+
+  animatePage();
 }
 
 function newNote() { editNote(-1); }
@@ -508,35 +872,37 @@ function editNote(index) {
     ? { title: '', text: '', category: 'Личное', width: 100 }
     : notes[index];
 
+  const categories = ['Личное','Работа','Учёба','Быт','Развитие','Другое'];
+
   $('page').innerHTML = `
     <div class="editor">
       <div class="topline">
-        <h1>${index === -1 ? 'Новая запись' : 'Редактировать запись'}</h1>
-        <button class="secondary" onclick="showPage('notes')">← Назад</button>
+        <h1>${index === -1 ? t('notes_create') : t('notes_edit')}</h1>
+        <button class="secondary" onclick="showPage('notes')">${t('notes_back')}</button>
       </div>
 
-      <label>Название заметки</label>
-      <input id="note-title" maxlength="100" placeholder="Например: Мой сегодняшний день" value="${escapeAttr(note.title)}">
+      <label>${t('notes_title_lbl')}</label>
+      <input id="note-title" maxlength="100" placeholder="${t('notes_title_ph')}" value="${escapeAttr(note.title)}">
 
-      <label>Категория</label>
+      <label>${t('notes_cat_lbl')}</label>
       <select id="note-category">
-        ${['Личное','Работа','Учёба','Быт','Развитие','Другое']
-          .map(c => `<option ${note.category === c ? 'selected' : ''}>${c}</option>`)
-          .join('')}
+        ${categories.map(c => `<option value="${c}" ${note.category === c ? 'selected' : ''}>${getCategoryName(c)}</option>`).join('')}
       </select>
 
-      <label>Текст заметки</label>
-      <textarea id="note-text" style="width:${note.width || 100}%;max-width:100%" placeholder="Пиши всё, что у тебя на душе...">${escapeHTML(note.text)}</textarea>
+      <label>${t('notes_text_lbl')}</label>
+      <textarea id="note-text" style="width:${note.width || 100}%;max-width:100%" placeholder="${t('notes_text_ph')}">${escapeHTML(note.text)}</textarea>
 
-      <label>Ширина текста: <span id="width-value">${note.width || 100}%</span></label>
+      <label>${t('notes_width_lbl')}<span id="width-value">${note.width || 100}%</span></label>
       <input type="range" min="40" max="100" value="${note.width || 100}" id="note-width" oninput="changeWidth(this.value)">
 
       <div class="editor-actions">
-        <button class="primary" onclick="saveNote(${index})">Сохранить запись</button>
-        <button class="secondary" onclick="showPage('notes')">Отмена</button>
+        <button class="primary" onclick="saveNote(${index})">${t('notes_save')}</button>
+        <button class="secondary" onclick="showPage('notes')">${t('notes_cancel')}</button>
       </div>
     </div>
   `;
+
+  animatePage();
 }
 
 function changeWidth(value) {
@@ -551,13 +917,13 @@ function saveNote(index) {
   const width    = Number($('note-width').value);
 
   if (!title) {
-    alert('Придумай название заметки');
+    alert(t('alert_title'));
     return;
   }
 
   const note = {
     title, text, category, width,
-    date: new Date().toLocaleDateString('ru-RU')
+    date: new Date().toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US')
   };
 
   if (index === -1) notes.unshift(note);
@@ -568,7 +934,7 @@ function saveNote(index) {
 }
 
 function deleteNote(index) {
-  if (confirm('Удалить эту запись?')) {
+  if (confirm(t('alert_del'))) {
     notes.splice(index, 1);
     saveNotes();
     showPage('notes');
@@ -578,15 +944,16 @@ function deleteNote(index) {
 function renderCommunity() {
   $('page').innerHTML = `
     <div class="topline">
-      <h1>Сообщество</h1>
-      <button class="primary" onclick="newPost()">+ Поделиться историей</button>
+      <h1>${t('comm_title')}</h1>
+      <button class="primary" onclick="newPost()">${t('comm_new')}</button>
     </div>
-    <p style="color:var(--muted)">Здесь можно делиться неудачами, задавать вопросы и поддерживать друг друга.</p>
+    <p style="color:var(--muted)">${t('comm_desc')}</p>
     <div id="posts-list"></div>
   `;
 
   if (posts.length === 0) {
-    $('posts-list').innerHTML = '<div class="empty"><h2 class="hand">Ты можешь стать первым!</h2><p>Расскажи свою историю и попроси совета.</p></div>';
+    $('posts-list').innerHTML = `<div class="empty"><h2 class="hand">${t('comm_empty_title')}</h2><p>${t('comm_empty_p')}</p></div>`;
+    animatePage();
     return;
   }
 
@@ -595,28 +962,32 @@ function renderCommunity() {
       <small style="color:var(--muted)">${escapeHTML(p.nickname)} · ${p.date}</small>
       <h3>${escapeHTML(p.title)}</h3>
       <p>${escapeHTML(p.text)}</p>
-      <button class="secondary" onclick="commentPost(${i})">♡ Поддержать / Комментарии (${p.comments.length})</button>
+      <button class="secondary" onclick="commentPost(${i})">${t('comm_support')} (${p.comments.length})</button>
       <div id="comments-${i}">
         ${p.comments.map(c => `<p>♡ <b>${escapeHTML(c.name)}</b>: ${escapeHTML(c.text)}</p>`).join('')}
       </div>
     </div>
   `).join('');
+
+  animatePage();
 }
 
 function newPost() {
   $('page').innerHTML = `
     <div class="card">
-      <h1>Моя история</h1>
-      <label>Заголовок</label>
-      <input id="post-title" placeholder="Что произошло?">
-      <label>Расскажи свою историю</label>
-      <textarea id="post-text" placeholder="Не бойся рассказывать честно..."></textarea>
-      <label>Какой совет тебе нужен?</label>
-      <input id="post-question" placeholder="Например: Как бы вы поступили?">
-      <button class="primary" onclick="publishPost()">Опубликовать</button>
-      <button class="secondary" onclick="showPage('community')">Назад</button>
+      <h1>${t('comm_post_title')}</h1>
+      <label>${t('comm_post_lbl_title')}</label>
+      <input id="post-title" placeholder="${t('comm_post_ph_title')}">
+      <label>${t('comm_post_lbl_text')}</label>
+      <textarea id="post-text" placeholder="${t('comm_post_ph_text')}"></textarea>
+      <label>${t('comm_post_lbl_q')}</label>
+      <input id="post-question" placeholder="${t('comm_post_ph_q')}">
+      <button class="primary" onclick="publishPost()">${t('comm_post_pub')}</button>
+      <button class="secondary" onclick="showPage('community')">${t('comm_post_back')}</button>
     </div>
   `;
+
+  animatePage();
 }
 
 function publishPost() {
@@ -625,14 +996,14 @@ function publishPost() {
   const question = $('post-question').value.trim();
 
   if (!title || !text) {
-    alert('Заполни заголовок и текст истории');
+    alert(t('alert_pub'));
     return;
   }
 
   posts.unshift({
     title, text, question,
-    nickname: user.nickname || 'Гость',
-    date: new Date().toLocaleDateString('ru-RU'),
+    nickname: user.nickname || t('guest'),
+    date: new Date().toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US'),
     comments: []
   });
 
@@ -641,11 +1012,11 @@ function publishPost() {
 }
 
 function commentPost(index) {
-  const text = prompt('Напиши слова поддержки или свой совет:');
+  const text = prompt(t('comm_prompt'));
   if (!text || !text.trim()) return;
 
   posts[index].comments.push({
-    name: user.nickname || 'Гость',
+    name: user.nickname || t('guest'),
     text: text.trim()
   });
 
@@ -655,27 +1026,29 @@ function commentPost(index) {
 
 function renderSettings() {
   $('page').innerHTML = `
-    <h1>Настройки</h1>
+    <h1>${t('set_title')}</h1>
     <div class="card">
-      <h3>Основные настройки</h3>
-      <label>Язык интерфейса</label>
+      <h3>${t('set_main')}</h3>
+      <label>${t('set_lang')}</label>
       <select id="language">
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
+        <option value="ru" ${currentLang === 'ru' ? 'selected' : ''}>${t('set_lang_ru')}</option>
+        <option value="en" ${currentLang === 'en' ? 'selected' : ''}>${t('set_lang_en')}</option>
       </select>
-      <button class="primary" onclick="changeLanguage()">Сохранить язык</button>
+      <button class="primary" onclick="changeLanguage()">${t('set_save_lang')}</button>
     </div>
     <div class="card">
-      <h3>Изменить профиль</h3>
-      <label>Никнейм</label>
+      <h3>${t('set_edit_prof')}</h3>
+      <label>${t('set_nick')}</label>
       <input id="setting-nickname" value="${escapeAttr(user.nickname)}">
-      <label>Электронная почта</label>
+      <label>${t('set_email')}</label>
       <input id="setting-email" type="email" value="${escapeAttr(user.email)}">
-      <label>О себе</label>
+      <label>${t('set_bio')}</label>
       <textarea id="setting-bio">${escapeHTML(user.bio || '')}</textarea>
-      <button class="primary" onclick="saveSettings()">Сохранить изменения</button>
+      <button class="primary" onclick="saveSettings()">${t('set_save_changes')}</button>
     </div>
   `;
+
+  animatePage();
 }
 
 function saveSettings() {
@@ -683,7 +1056,7 @@ function saveSettings() {
   const email    = $('setting-email').value.trim();
 
   if (!nickname) {
-    alert('Введите никнейм');
+    alert(t('alert_nick'));
     return;
   }
 
@@ -692,29 +1065,34 @@ function saveSettings() {
   user.bio   = $('setting-bio').value;
 
   saveUser();
-  alert('Настройки сохранены!');
+  updateAuthUI();
+  alert(t('alert_saved'));
   showPage('settings');
 }
 
 function changeLanguage() {
-  const language = $('language').value;
-  localStorage.setItem('growth_language', language);
-  alert(language === 'ru'
-    ? 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.'
-    : 'English selected. Full translation needs to be added.');
+  const lang = $('language').value;
+  currentLang = lang;
+  localStorage.setItem('growth_language', lang);
+  
+  applyTranslations();
+  updateAuthUI();
+  showPage(previousPage);
 }
 
 function renderProfile() {
   $('page').innerHTML = `
-    <h1>Мой профиль</h1>
+    <h1>${t('prof_title')}</h1>
     <div class="card">
       <div class="profile-avatar">🐈‍⬛</div>
       <h2>${escapeHTML(user.nickname)}</h2>
-      <p>${escapeHTML(user.email || 'Почта не указана')}</p>
-      <p>${escapeHTML(user.bio || 'Пока ничего не рассказано о себе.')}</p>
-      <button class="primary" onclick="showPage('settings')">Редактировать профиль</button>
+      <p>${escapeHTML(user.email || t('prof_no_email'))}</p>
+      <p>${escapeHTML(user.bio || t('prof_no_bio'))}</p>
+      <button class="primary" onclick="showPage('settings')">${t('prof_edit')}</button>
     </div>
   `;
+
+  animatePage();
 }
 
 function showAuth() {
@@ -724,11 +1102,11 @@ function showAuth() {
   $('page').innerHTML = `
     <div class="auth-wrap">
       <button class="back" onclick="showPage('notes')">←</button>
-      <h1>Добро пожаловать ♡</h1>
-      <p style="color:var(--muted)">Твоё пространство для роста.</p>
+      <h1>${t('auth_welcome')}</h1>
+      <p style="color:var(--muted)">${t('auth_desc')}</p>
       <div style="display:flex;gap:10px">
-        <button class="secondary" onclick="authMode('login')">Войти</button>
-        <button class="secondary" onclick="authMode('register')">Регистрация</button>
+        <button class="secondary" onclick="authMode('login')">${t('auth_login_btn')}</button>
+        <button class="secondary" onclick="authMode('register')">${t('auth_reg_btn')}</button>
       </div>
 
       <div id="auth-fields"></div>
@@ -736,21 +1114,22 @@ function showAuth() {
   `;
 
   authMode('register');
+  animatePage();
 }
 
 function authMode(mode) {
   $('auth-fields').innerHTML = `
-    <label>Никнейм</label>
-    <input id="auth-name" placeholder="Как тебя называть?" value="${escapeAttr(user.nickname === 'Гость' ? '' : user.nickname)}">
-    <label>Электронная почта</label>
+    <label>${t('auth_nick')}</label>
+    <input id="auth-name" placeholder="${t('auth_nick_ph')}" value="${escapeAttr(user.nickname === 'Гость' || user.nickname === 'Guest' ? '' : user.nickname)}">
+    <label>${t('auth_email')}</label>
     <input id="auth-email" type="email" placeholder="example@mail.com" value="${escapeAttr(user.email)}">
-    <label>Пароль</label>
-    <input id="auth-password" type="password" placeholder="Введите пароль">
+    <label>${t('auth_pass')}</label>
+    <input id="auth-password" type="password" placeholder="${t('auth_pass_ph')}">
     <button class="primary" onclick="submitAuth('${mode}')">
-      ${mode === 'login' ? 'Войти в аккаунт' : 'Создать аккаунт'}
+      ${mode === 'login' ? t('auth_submit_login') : t('auth_submit_reg')}
     </button>
     <p style="font-size:11px;color:var(--muted)">
-      Демонстрационная форма. Для настоящей регистрации необходимо подключить сервер авторизации.
+      ${t('auth_demo_note')}
     </p>
   `;
 }
@@ -761,20 +1140,22 @@ function submitAuth(mode) {
   const password = $('auth-password').value;
 
   if (!email || !email.includes('@') || !password || password.length < 6) {
-    alert('Введите корректную почту и пароль (не менее 6 символов)');
+    alert(t('alert_invalid_auth'));
     return;
   }
 
   if (mode === 'register' && !nickname) {
-    alert('Введите никнейм');
+    alert(t('alert_nick'));
     return;
   }
 
   if (nickname) user.nickname = nickname;
   user.email = email;
+  user.loggedIn = true;
 
   saveUser();
-  alert(mode === 'login' ? 'Демонстрационный вход выполнен!' : 'Данные профиля сохранены!');
+  updateAuthUI();
+  alert(mode === 'login' ? t('alert_auth_success') : t('alert_reg_success'));
   showPage('notes');
 }
 
@@ -785,6 +1166,10 @@ function escapeHTML(value) {
 }
 
 function escapeAttr(value) { return escapeHTML(value); }
+
+// Initialization
+applyTranslations();
+updateAuthUI();
 </script>
 
 </body>
