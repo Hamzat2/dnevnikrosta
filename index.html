@@ -1,1176 +1,982 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Дневник роста</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник роста — Лендинг-исследование</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================= ПРЕМИАЛЬНАЯ ТЕМНАЯ БАЗА ================= */
+        :root {
+            --bg: #121213;
+            --surface: #1A1A1C;
+            --surface-hover: #202023;
+            --text: #F2F0EB;
+            --muted: #8E8C86;
+            --accent: #C5856F;
+            --accent-light: #2A211E;
+            --dark-green: #16211C;
+            --border: #2E2D2C;
+            
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
 
-<style>
-:root {
-  --bg: #121212;
-  --dark: #1b1918;
-  --cream: #f3e8dc;
-  --beige: #e8d8c8;
-  --white: #f5ede5;
-  --muted: #b8aea6;
-  --ink: #171514;
-}
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
-* { box-sizing: border-box; }
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--white);
-  font-family: 'Manrope', sans-serif;
-}
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 
-button, input, textarea, select { font: inherit; }
-button { cursor: pointer; }
-a { color: inherit; text-decoration: none; }
+        #progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+            background: var(--accent); z-index: 1000; transition: width 0.1s ease;
+        }
 
-.hand { font-family: 'Caveat', cursive; }
+        /* ================= ХЕДЕР ================= */
+        header {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
+            background: rgba(18, 18, 19, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; text-decoration: none; color: var(--text); letter-spacing: -0.5px; }
+        .logo span { color: var(--accent); }
+        
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--text); }
 
-header {
-  height: 76px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #171615;
-  border-bottom: 1px solid #292625;
-}
+        /* ================= ОБЩИЕ СТИЛИ ================= */
+        section { padding: 120px 0; border-bottom: 1px solid var(--border); }
+        .section-num { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 24px; display: block; }
+        .section-title { font-family: var(--font-serif); font-size: clamp(2.5rem, 4vw, 3.8rem); font-weight: 500; line-height: 1.1; margin-bottom: 24px; letter-spacing: -1px; }
+        .section-desc { font-size: 1.15rem; color: var(--muted); max-width: 700px; margin-bottom: 64px; font-weight: 300; }
 
-.logo {
-  font: 700 30px 'Caveat', cursive;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
 
-.logo-icon { font-size: 30px; }
+        /* ================= 01. HERO ================= */
+        .hero { padding: 120px 0 100px; border-bottom: none; }
+        .hero-grid { display: grid; grid-template-columns: 1fr; max-width: 950px; }
+        
+        .hero h1 { font-family: var(--font-serif); font-size: clamp(3.5rem, 6vw, 5.5rem); font-weight: 500; line-height: 1.05; margin-bottom: 32px; letter-spacing: -1.5px; }
+        .hero h1 em { color: var(--accent); font-style: italic; }
+        .hero p { font-size: 1.3rem; color: var(--muted); margin-bottom: 48px; font-weight: 300; max-width: 800px; }
+        
+        .btn-primary { 
+            display: inline-block; padding: 16px 40px; background: var(--text); color: var(--bg); 
+            border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 1rem;
+            transition: background 0.3s, color 0.3s, transform 0.2s; letter-spacing: 0.5px;
+        }
+        .btn-primary:hover { background: var(--accent); color: var(--bg); transform: translateY(-2px); }
 
-nav { display: flex; gap: 35px; font-size: 13px; }
-nav a:hover { color: var(--beige); }
+        /* ================= 02. АУДИТОРИЯ ================= */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+        .text-block p { font-size: 1.1rem; color: var(--muted); margin-bottom: 24px; font-weight: 300; }
+        
+        .aud-list { display: flex; flex-direction: column; gap: 20px; }
+        .aud-item { padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: all 0.3s; }
+        .aud-item:hover { transform: translateY(-4px); background: var(--surface-hover); border-color: var(--accent); }
+        .aud-item h4 { font-family: var(--font-serif); font-size: 1.4rem; margin-bottom: 12px; font-weight: 500; }
+        .aud-item p { font-size: 0.95rem; color: var(--muted); }
 
-.primary {
-  background: var(--cream);
-  color: var(--ink);
-  border: none;
-  border-radius: 40px;
-  padding: 14px 28px;
-  font-weight: 700;
-  transition: .25s;
-}
+        /* ================= 03. КОЛЛАБОРАЦИЯ ================= */
+        .collab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 64px;
+            align-items: center;
+            margin-top: 24px;
+        }
+        .collab-illustration {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            overflow: hidden;
+        }
+        .collab-illustration::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 40%, rgba(197, 133, 111, 0.08), transparent 65%);
+            pointer-events: none;
+        }
+        .designer-svg { width: 100%; height: auto; max-width: 340px; position: relative; z-index: 1; }
+        
+        .collab-text h3 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .collab-role {
+            padding: 20px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            transition: all 0.3s;
+        }
+        .collab-role:hover { border-color: var(--accent); background: var(--surface-hover); }
+        .collab-role h4 {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .collab-role p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.55;
+        }
+        .collab-role strong { color: var(--text); font-weight: 500; }
+        .collab-role:last-child { margin-bottom: 0; }
 
-.primary:hover { transform: translateY(-3px); background: white; }
+        /* ================= 04. СПОСОБ СОЗДАНИЯ ================= */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .method-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 36px 28px;
+            transition: all 0.3s;
+        }
+        .method-card:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+        .method-icon {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+        .method-icon svg { width: 100%; height: 100%; }
+        .method-card h4 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .method-card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
 
-.header-actions { display: flex; align-items: center; gap: 12px; }
+        /* ================= 05. ЭФФЕКТЫ ================= */
+        .effects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .effect-card { background: var(--surface); border: 1px solid var(--border); padding: 40px 32px; border-radius: 12px; transition: all 0.3s; }
+        .effect-card:hover { transform: translateY(-4px); background: var(--surface-hover); border-color: var(--accent); }
+        .effect-card h3 { font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 16px; font-weight: 500; }
+        .effect-card p { font-size: 0.95rem; color: var(--muted); }
 
-.auth-btn {
-  background: var(--beige);
-  color: var(--ink);
-  border: none;
-  border-radius: 40px;
-  padding: 14px 28px;
-  font-weight: 800;
-  letter-spacing: .2px;
-  box-shadow: 0 0 0 2px rgba(243,232,220,.12), 0 8px 24px rgba(243,232,220,.10);
-  transition: .25s;
-}
+        .chart-mockup { margin-top: 32px; display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+        .bar { flex: 1; background: var(--border); border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+        .bar:nth-child(1) { height: 30%; }
+        .bar:nth-child(2) { height: 50%; background: #5C4A43; }
+        .bar:nth-child(3) { height: 70%; background: #8E6859; }
+        .bar:nth-child(4) { height: 90%; background: var(--accent); }
 
-.auth-btn:hover {
-  transform: translateY(-3px);
-  background: var(--cream);
-  box-shadow: 0 0 0 2px rgba(243,232,220,.3), 0 12px 30px rgba(243,232,220,.18);
-}
+        /* ================= 05. ИСТОРИИ ================= */
+        .stories-wrapper { display: flex; flex-direction: column; gap: 32px; }
+        .story-card { 
+            display: grid; grid-template-columns: 120px 1fr; gap: 40px; align-items: center;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px;
+            transition: all 0.3s;
+        }
+        .story-card:hover { background: var(--surface-hover); border-color: var(--accent); }
+        
+        .svg-illustration { width: 100%; height: auto; max-width: 100px; margin: 0 auto; display: block; }
+        .svg-line { stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; fill: none; opacity: 0.5; }
+        .svg-accent { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
+        circle[fill="#1A1B1A"] { fill: var(--text); opacity: 0.5; }
+        
+        .story-text h4 { font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 16px; font-weight: 500; }
+        .story-text p { color: var(--text); font-family: var(--font-serif); font-size: 1.3rem; font-style: italic; line-height: 1.5; }
 
-.avatar-btn {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid var(--beige);
-  background: #2a2623;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: .25s;
-  color: var(--cream);
-}
+        .research-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 48px; }
+        .research-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+            padding: 32px; display: flex; flex-direction: column; transition: all 0.3s;
+            text-decoration: none; color: var(--text);
+        }
+        .research-card:hover { transform: translateY(-4px); background: var(--surface-hover); border-color: var(--accent); }
+        .research-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .research-badge { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; background: var(--accent-light); color: var(--accent); padding: 6px 12px; border-radius: 4px; letter-spacing: 0.5px; }
+        .research-year { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+        .research-card h4 { font-family: var(--font-serif); font-size: 1.3rem; margin-bottom: 12px; line-height: 1.3; font-weight: 500; }
+        .research-card p { font-size: 0.95rem; color: var(--muted); flex-grow: 1; margin-bottom: 24px; font-weight: 300; }
+        .research-link-text { color: var(--accent); font-weight: 500; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; }
 
-.avatar-btn:hover {
-  transform: translateY(-2px) scale(1.04);
-  border-color: var(--cream);
-}
+        /* ================= 06. АНАЛОГИ И РЕФЕРЕНСЫ ================= */
+        .analogs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .references-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .analog-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .analog-card:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+        .analog-preview {
+            height: 170px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .analog-preview svg { width: 100%; height: 100%; }
+        .analog-info { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
+        .analog-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .analog-badge {
+            font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+            background: var(--accent-light); color: var(--accent);
+            padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px;
+        }
+        .analog-domain { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+        .analog-info h4 { font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 10px; font-weight: 500; }
+        .analog-info > p { color: var(--muted); font-size: 0.9rem; font-weight: 300; margin-bottom: 14px; }
+        .analog-observation {
+            color: var(--text); font-size: 0.88rem;
+            padding-top: 14px; border-top: 1px solid var(--border);
+            margin-top: auto; line-height: 1.5;
+        }
+        .analog-observation strong { color: var(--accent); font-weight: 500; }
 
-.secondary {
-  background: #252220;
-  color: white;
-  border: 1px solid #514a45;
-  border-radius: 12px;
-  padding: 12px 18px;
-}
+        .subsection-label {
+            display: block;
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            margin-top: 64px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .subsection-label:first-of-type { margin-top: 0; }
 
-.hero {
-  min-height: 390px;
-  padding: 55px 10%;
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  align-items: center;
-  gap: 30px;
-}
+        /* ================= 07. ВЫВОДЫ ================= */
+        .conclusion-box { background: var(--dark-green); color: var(--text); border-radius: 16px; padding: 64px; border: 1px solid #24352E; }
+        .conclusion-box h2 { color: var(--text); font-family: var(--font-serif); font-size: 2.5rem; margin-bottom: 40px; font-weight: 500; }
+        .conclusion-points { display: grid; gap: 32px; }
+        .conclusion-point { display: flex; gap: 24px; align-items: flex-start; }
+        .point-num { font-family: var(--font-serif); font-size: 1.5rem; color: var(--accent); font-style: italic; }
+        .point-text { font-size: 1.1rem; color: #9CA8A2; font-weight: 300; }
+        .point-text strong { color: var(--text); display: block; margin-bottom: 8px; font-weight: 500; font-size: 1.2rem; }
 
-.hero h1 {
-  font: 700 clamp(65px, 8vw, 105px)/.85 'Caveat', cursive;
-  margin: 0 0 30px;
-}
+        /* ================= 08. CTA ================= */
+        .cta-section { text-align: center; padding: 120px 0; border-bottom: none; }
+        .cta-section h2 { font-family: var(--font-serif); font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 24px; font-weight: 500; letter-spacing: -1px; }
+        .cta-section p { color: var(--muted); font-size: 1.15rem; margin-bottom: 48px; max-width: 600px; margin-left: auto; margin-right: auto; font-weight: 300; }
 
-.hero p { color: #d0c8c0; line-height: 1.7; max-width: 390px; }
+        .browser-mockup {
+            max-width: 800px; margin: 0 auto 48px; background: var(--surface); border-radius: 12px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5); border: 1px solid var(--border); overflow: hidden;
+        }
+        .browser-header {
+            background: #18181A; padding: 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border);
+        }
+        .browser-dot { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+        .browser-dot:nth-child(1) { background: #E55C54; }
+        .browser-dot:nth-child(2) { background: #E5B04A; }
+        .browser-dot:nth-child(3) { background: #53C254; }
+        .browser-url {
+            background: var(--bg); border: 1px solid var(--border); padding: 6px 16px; border-radius: 6px; font-size: 0.75rem; color: var(--muted); margin-left: 16px; flex-grow: 1; text-align: left; display: flex; align-items: center; gap: 8px;
+        }
+        .browser-content {
+            height: 320px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+            background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 24px 24px;
+        }
+        .browser-content h3 { font-family: var(--font-serif); font-size: 2.2rem; color: var(--text); font-weight: 500; }
+        .browser-content p { color: var(--muted); font-size: 1rem; }
 
-.cat {
-  font-size: clamp(130px, 22vw, 250px);
-  text-align: center;
-  position: relative;
-  filter: grayscale(1);
-}
+        /* ================= 09. ИСТОЧНИКИ ================= */
+        footer { padding: 80px 0 60px; background: var(--bg); border-top: 1px solid var(--border); }
+        .footer-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; }
+        .sources-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        .sources-grid a { color: var(--muted); text-decoration: none; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 12px; transition: color 0.2s; line-height: 1.5; font-weight: 300; }
+        .sources-grid a:hover { color: var(--accent); }
+        .sources-grid a::before { content: '↗'; font-weight: 500; flex-shrink: 0; color: var(--accent); }
+        .footer-bottom { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; font-weight: 300; }
 
-.cat-note {
-  font: 26px 'Caveat', cursive;
-  color: var(--beige);
-  text-align: center;
-}
-
-.features {
-  background: var(--cream);
-  color: var(--ink);
-  padding: 35px 7%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 25px;
-  text-align: center;
-}
-
-.feature-icon { font-size: 35px; }
-.feature h3 { font-size: 15px; }
-.feature p { color: #716963; font-size: 13px; line-height: 1.6; }
-
-.demo {
-  padding: 65px 6%;
-  display: grid;
-  grid-template-columns: .8fr 2fr .8fr;
-  align-items: center;
-  gap: 25px;
-}
-
-.demo h2 { font: 38px 'Caveat', cursive; }
-.demo p { color: var(--muted); font-size: 14px; line-height: 1.8; }
-
-.quote {
-  background: linear-gradient(145deg,#62564d,#211e1c);
-  border-radius: 15px;
-  padding: 30px 20px;
-  font: 30px 'Caveat', cursive;
-  min-height: 300px;
-  display: flex;
-  align-items: center;
-}
-
-.preview {
-  background: var(--cream);
-  color: var(--ink);
-  border-radius: 13px;
-  padding: 22px;
-}
-
-.preview h3 { margin-top: 0; }
-
-.preview-item {
-  border: 1px solid #ded2c6;
-  border-radius: 10px;
-  padding: 13px;
-  margin: 10px 0;
-  font-size: 12px;
-}
-
-.preview-item small { color: #777; }
-
-footer {
-  padding: 35px 7%;
-  border-top: 1px solid #333;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* APP */
-
-#app { display: none; min-height: 100vh; background: var(--bg); }
-
-.app-header {
-  padding: 15px 25px;
-  border-bottom: 1px solid #37312d;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.back { background: none; border: none; color: white; font-size: 27px; }
-
-.app-layout {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  min-height: calc(100vh - 65px);
-}
-
-.sidebar { padding: 25px 15px; border-right: 1px solid #37312d; }
-.sidebar .logo { font-size: 24px; margin: 0 10px 30px; }
-
-.side-btn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 13px;
-  margin-bottom: 7px;
-  border: none;
-  border-radius: 9px;
-  color: #e8ded5;
-  background: transparent;
-  transition: background .2s, color .2s, transform .2s;
-}
-.side-btn:hover, .side-btn.active { background: #302c29; }
-.side-btn:active { transform: scale(.98); }
-
-.content { padding: 35px; max-width: 1100px; width: 100%; margin: auto; }
-.content h1 { font: 45px 'Caveat', cursive; margin-top: 0; }
-
-.topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.card {
-  background: #211e1c;
-  border: 1px solid #39332e;
-  border-radius: 13px;
-  padding: 20px;
-  margin-bottom: 15px;
-}
-
-.card h3 { margin-top: 0; }
-.card p { color: var(--muted); line-height: 1.7; font-size: 14px; }
-
-.tag {
-  color: #211e1c;
-  background: var(--beige);
-  border-radius: 20px;
-  padding: 4px 11px;
-  font-size: 11px;
-}
-
-input, textarea, select {
-  width: 100%;
-  padding: 13px;
-  background: #171514;
-  border: 1px solid #514940;
-  color: white;
-  border-radius: 9px;
-  margin: 8px 0 16px;
-  outline: none;
-}
-
-textarea { min-height: 180px; resize: vertical; line-height: 1.8; }
-label { color: var(--muted); font-size: 13px; }
-
-.editor {
-  background: var(--cream);
-  color: var(--ink);
-  border-radius: 13px;
-  padding: 25px;
-}
-
-.editor input, .editor textarea {
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid #d5c6b8;
-}
-
-.editor textarea { min-height: 300px; }
-.editor label { color: #62574f; }
-
-.editor .secondary {
-  color: var(--ink);
-  background: #e2d4c7;
-  border-color: #cbbcaf;
-}
-
-.editor .primary { background: #1c1917; color: white; }
-
-.editor-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-.empty { text-align: center; color: var(--muted); padding: 60px 10px; }
-.profile-avatar { font-size: 55px; margin-bottom: 15px; }
-
-.auth-wrap {
-  max-width: 440px;
-  margin: 60px auto;
-  padding: 30px;
-  background: #211e1c;
-  border: 1px solid #39332e;
-  border-radius: 15px;
-}
-
-.auth-wrap h1 { font: 42px 'Caveat', cursive; }
-.hidden { display: none !important; }
-
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.fade-in { animation: fadeSlideIn .35s cubic-bezier(.2,.7,.2,1) both; }
-
-@media(max-width:850px) {
-  .hero { grid-template-columns: 1fr; text-align: center; }
-  .hero p { margin: auto auto 20px; }
-  .features { grid-template-columns: repeat(2,1fr); }
-  .demo { grid-template-columns: 1fr; }
-  .app-layout { grid-template-columns: 1fr; }
-  .sidebar { border-right: none; border-bottom: 1px solid #37312d; display: flex; flex-wrap: wrap; gap: 5px; }
-  .sidebar .logo { width: 100%; }
-  .side-btn { width: auto; }
-}
-
-@media(max-width:550px) {
-  header { padding: 0 15px; height: auto; min-height: 65px; flex-wrap: wrap; gap: 8px; }
-  header nav { gap: 12px; font-size: 11px; }
-  header .logo { font-size: 23px; }
-  header .primary { padding: 10px 13px; font-size: 11px; }
-  .auth-btn { padding: 10px 13px; font-size: 11px; }
-  .avatar-btn { width: 38px; height: 38px; font-size: 16px; }
-  .header-actions { gap: 8px; }
-  .hero { padding: 50px 20px; }
-  .features { grid-template-columns: 1fr 1fr; padding: 25px 12px; }
-  .content { padding: 20px 14px; }
-  .app-header { padding: 12px; }
-  .quote { min-height: 180px; }
-  footer { flex-direction: column; }
-}
-
-html { scroll-behavior: smooth; }
-</style>
+        /* ================= АДАПТИВ ================= */
+        @media (max-width: 900px) {
+            .container { padding: 0 24px; }
+            .grid-2, .effects-grid, .story-card, .research-grid, .footer-grid,
+            .collab-grid, .method-grid, .analogs-grid, .references-grid { grid-template-columns: 1fr; gap: 40px; }
+            .story-card { padding: 32px 24px; text-align: center; }
+            .nav-links { display: none; }
+            .conclusion-box { padding: 40px 24px; }
+            .hero { padding: 80px 0 60px; }
+            .story-text p { font-size: 1.1rem; }
+            .collab-grid { gap: 40px; }
+            .collab-illustration { max-width: 320px; margin: 0 auto; }
+            .subsection-label { margin-top: 48px; }
+        }
+    </style>
 </head>
-
 <body>
 
-<!-- LANDING -->
-
-<div id="landing">
-
-<header>
-  <div class="logo"><span class="logo-icon">▤</span> <span data-i18n="logo_text">Дневник роста</span></div>
-  <nav>
-    <a href="#home" data-i18n="nav_home">Главная</a>
-    <a href="#about" data-i18n="nav_about">О проекте</a>
-  </nav>
-  <div class="header-actions">
-    <button class="primary" onclick="openApp()" data-i18n="nav_start">Начать писать</button>
-    <span id="auth-slot">
-      <button class="auth-btn" onclick="showAuth()" data-i18n="nav_login">Войти</button>
-    </span>
-  </div>
-</header>
-
-<section class="hero" id="home">
-  <div>
-    <h1 data-i18n="hero_title">Дневник<br>роста</h1>
-    <p data-i18n="hero_p">
-      Здесь не нужно быть идеальным.<br>
-      Просто будь собой. Пиши о том,<br>
-      что не получилось и что удалось.
-    </p>
-    <button class="primary" onclick="openApp()" data-i18n="hero_btn">Начать писать →</button>
-  </div>
-  <div>
-    <div class="cat">🐈‍⬛</div>
-    <div class="cat-note" data-i18n="cat_note">«Не получилось (и это нормально)»</div>
-  </div>
-</section>
-
-<section class="features" id="about">
-  <div class="feature">
-    <div class="feature-icon">✎</div>
-    <h3 data-i18n="feat1_title">Пиши без осуждения</h3>
-    <p data-i18n="feat1_p">Здесь нет идеальных людей. Только честные истории.</p>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">♡</div>
-    <h3 data-i18n="feat2_title">Выпускай эмоции</h3>
-    <p data-i18n="feat2_p">Неудачи — это тоже часть пути. Делись, что тяжело.</p>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">▥</div>
-    <h3 data-i18n="feat3_title">Видь прогресс</h3>
-    <p data-i18n="feat3_p">Со временем ты заметишь, как далеко уже прошёл.</p>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">♧</div>
-    <h3 data-i18n="feat4_title">Будь частью сообщества</h3>
-    <p data-i18n="feat4_p">Читай, вдохновляйся, поддерживай других.</p>
-  </div>
-</section>
-
-<section class="demo">
-  <div>
-    <h2 data-i18n="demo_title">Твоё личное пространство для роста</h2>
-    <p data-i18n="demo_p">Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.</p>
-  </div>
-  <div class="preview">
-    <h3 data-i18n="preview_title">▤ Мои записи</h3>
-    <div class="preview-item"><small data-i18n="prev_date1">12 апреля 2025</small><br><b data-i18n="prev_title1">Опять не получилось...</b><p data-i18n="prev_p1">Сегодня провалил собеседование. Но это тоже опыт.</p></div>
-    <div class="preview-item"><small data-i18n="prev_date2">8 апреля 2025</small><br><b data-i18n="prev_title2">Планы и реальность</b><p data-i18n="prev_p2">Ну бывает. Завтра попробую ещё раз.</p></div>
-    <div class="preview-item"><small data-i18n="prev_date3">3 апреля 2025</small><br><b data-i18n="prev_title3">Даже это — опыт</b><p data-i18n="prev_p3">Я узнал, что не стоит делать.</p></div>
-  </div>
-  <div class="quote" data-i18n="quote">«Неудача — это не конец, а просто другая глава истории» ♡</div>
-</section>
-
-<section style="text-align:center;padding:65px 20px">
-  <h1 class="hand" style="font-size:55px" data-i18n="cta_title">Твой путь не обязан быть идеальным</h1>
-  <p style="color:var(--muted)" data-i18n="cta_p">Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.</p>
-  <button class="primary" onclick="openApp()" data-i18n="cta_btn">Начать свою историю →</button>
-</section>
-
-<footer>
-  <div>
-    <div class="logo">▤ <span data-i18n="logo_text">Дневник роста</span></div>
-    <p data-i18n="footer_desc">Иногда неудача — это тоже победа.<br>Просто в другой форме.</p>
-  </div>
-  <div data-i18n="footer_nav">Главная  О проекте  Сообщество  Контакты</div>
-  <div data-i18n="footer_copy">© 2025 Дневник роста</div>
-</footer>
-
-</div>
-
-<!-- APPLICATION -->
-
-<div id="app">
-  <div class="app-header">
-    <button class="back" onclick="goBack()">←</button>
-    <div class="logo">▤ <span data-i18n="logo_text">Дневник роста</span></div>
-  </div>
-
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="logo" data-i18n="cab_title">Мой кабинет</div>
-      <button class="side-btn active" onclick="showPage('notes',this)">▤ <span data-i18n="side_notes">Мои записи</span></button>
-      <button class="side-btn" onclick="showPage('community',this)">♧ <span data-i18n="side_comm">Сообщество</span></button>
-      <button class="side-btn" onclick="showPage('settings',this)">&#9881;&#65038; <span data-i18n="side_settings">Настройки</span></button>
-      <button class="side-btn" onclick="showPage('profile',this)">☆ <span data-i18n="side_profile">Профиль</span></button>
-      <button class="side-btn" id="sidebar-auth" onclick="showAuth()">&#8618;&#65038; <span data-i18n="side_auth">Войти / Регистрация</span></button>
-    </aside>
-
-    <main class="content" id="page"></main>
-  </div>
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-
-// --- Localization Dictionary ---
-const i18n = {
-  ru: {
-    logo_text: 'Дневник роста',
-    nav_home: 'Главная',
-    nav_about: 'О проекте',
-    nav_start: 'Начать писать',
-    nav_login: 'Войти',
-    hero_title: 'Дневник<br>роста',
-    hero_p: 'Здесь не нужно быть идеальным.<br>Просто будь собой. Пиши о том,<br>что не получилось и что удалось.',
-    hero_btn: 'Начать писать →',
-    cat_note: '«Не получилось (и это нормально)»',
-    feat1_title: 'Пиши без осуждения',
-    feat1_p: 'Здесь нет идеальных людей. Только честные истории.',
-    feat2_title: 'Выпускай эмоции',
-    feat2_p: 'Неудачи — это тоже часть пути. Делись, что тяжело.',
-    feat3_title: 'Видь прогресс',
-    feat3_p: 'Со временем ты заметишь, как далеко уже прошёл.',
-    feat4_title: 'Будь частью сообщества',
-    feat4_p: 'Читай, вдохновляйся, поддерживай других.',
-    demo_title: 'Твоё личное пространство для роста',
-    demo_p: 'Пиши о неудачах, сомнениях, победах и маленьких шагах. Здесь ты найдёшь поддержку и мотивацию.',
-    preview_title: '▤ Мои записи',
-    prev_date1: '12 апреля 2025', prev_title1: 'Опять не получилось...', prev_p1: 'Сегодня провалил собеседование. Но это тоже опыт.',
-    prev_date2: '8 апреля 2025', prev_title2: 'Планы и реальность', prev_p2: 'Ну бывает. Завтра попробую ещё раз.',
-    prev_date3: '3 апреля 2025', prev_title3: 'Даже это — опыт', prev_p3: 'Я узнал, что не стоит делать.',
-    quote: '«Неудача — это не конец, а просто другая глава истории» ♡',
-    cta_title: 'Твой путь не обязан быть идеальным',
-    cta_p: 'Каждая ошибка, каждая маленькая победа и каждый новый день — часть твоей истории.',
-    cta_btn: 'Начать свою историю →',
-    footer_desc: 'Иногда неудача — это тоже победа.<br>Просто в другой форме.',
-    footer_nav: 'Главная  О проекте  Сообщество  Контакты',
-    footer_copy: '© 2025 Дневник роста',
-    cab_title: 'Мой кабинет',
-    side_notes: 'Мои записи',
-    side_comm: 'Сообщество',
-    side_settings: 'Настройки',
-    side_profile: 'Профиль',
-    side_auth: 'Войти / Регистрация',
-    notes_title: 'Мои записи',
-    notes_new: '+ Новая запись',
-    notes_empty_title: 'Здесь пока пусто',
-    notes_empty_p: 'Создай свою первую запись. Не бойся быть собой.',
-    notes_open: 'Открыть',
-    notes_delete: 'Удалить',
-    notes_edit: 'Редактировать запись',
-    notes_create: 'Новая запись',
-    notes_back: '← Назад',
-    notes_title_lbl: 'Название заметки',
-    notes_title_ph: 'Например: Мой сегодняшний день',
-    notes_cat_lbl: 'Категория',
-    notes_text_lbl: 'Текст заметки',
-    notes_text_ph: 'Пиши всё, что у тебя на душе...',
-    notes_width_lbl: 'Ширина текста: ',
-    notes_save: 'Сохранить запись',
-    notes_cancel: 'Отмена',
-    cat_personal: 'Личное',
-    cat_work: 'Работа',
-    cat_study: 'Учёба',
-    cat_life: 'Быт',
-    cat_growth: 'Развитие',
-    cat_other: 'Другое',
-    comm_title: 'Сообщество',
-    comm_new: '+ Поделиться историей',
-    comm_desc: 'Здесь можно делиться неудачами, задавать вопросы и поддерживать друг друга.',
-    comm_empty_title: 'Ты можешь стать первым!',
-    comm_empty_p: 'Расскажи свою историю и попроси совета.',
-    comm_support: '♡ Поддержать / Комментарии',
-    comm_post_title: 'Моя история',
-    comm_post_lbl_title: 'Заголовок',
-    comm_post_ph_title: 'Что произошло?',
-    comm_post_lbl_text: 'Расскажи свою историю',
-    comm_post_ph_text: 'Не бойся рассказывать честно...',
-    comm_post_lbl_q: 'Какой совет тебе нужен?',
-    comm_post_ph_q: 'Например: Как бы вы поступили?',
-    comm_post_pub: 'Опубликовать',
-    comm_post_back: 'Назад',
-    set_title: 'Настройки',
-    set_main: 'Основные настройки',
-    set_lang: 'Язык интерфейса',
-    set_lang_ru: 'Русский',
-    set_lang_en: 'English',
-    set_save_lang: 'Сохранить язык',
-    set_edit_prof: 'Изменить профиль',
-    set_nick: 'Никнейм',
-    set_email: 'Электронная почта',
-    set_bio: 'О себе',
-    set_save_changes: 'Сохранить изменения',
-    prof_title: 'Мой профиль',
-    prof_no_email: 'Почта не указана',
-    prof_no_bio: 'Пока ничего не рассказано о себе.',
-    prof_edit: 'Редактировать профиль',
-    auth_welcome: 'Добро пожаловать ♡',
-    auth_desc: 'Твоё пространство для роста.',
-    auth_login_btn: 'Войти',
-    auth_reg_btn: 'Регистрация',
-    auth_nick: 'Никнейм',
-    auth_nick_ph: 'Как тебя называть?',
-    auth_email: 'Электронная почта',
-    auth_pass: 'Пароль',
-    auth_pass_ph: 'Введите пароль',
-    auth_submit_login: 'Войти в аккаунт',
-    auth_submit_reg: 'Создать аккаунт',
-    auth_demo_note: 'Демонстрационная форма. Для настоящей регистрации необходимо подключить сервер авторизации.',
-    alert_title: 'Придумай название заметки',
-    alert_del: 'Удалить эту запись?',
-    alert_pub: 'Заполни заголовок и текст истории',
-    alert_nick: 'Введите никнейм',
-    alert_saved: 'Настройки сохранены!',
-    alert_lang_ru: 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.',
-    alert_lang_en: 'English selected. Full translation needs to be added.',
-    alert_invalid_auth: 'Введите корректную почту и пароль (не менее 6 символов)',
-    alert_auth_success: 'Демонстрационный вход выполнен!',
-    alert_reg_success: 'Данные профиля сохранены!',
-    comm_prompt: 'Напиши слова поддержки или свой совет:',
-    guest: 'Гость'
-  },
-  en: {
-    logo_text: 'Growth Diary',
-    nav_home: 'Home',
-    nav_about: 'About',
-    nav_start: 'Start writing',
-    nav_login: 'Log in',
-    hero_title: 'Growth<br>Diary',
-    hero_p: 'Here you don\'t have to be perfect.<br>Just be yourself. Write about what<br>didn\'t work and what did.',
-    hero_btn: 'Start writing →',
-    cat_note: '"Didn\'t work out (and that\'s okay)"',
-    feat1_title: 'Write without judgment',
-    feat1_p: 'There are no perfect people here. Only honest stories.',
-    feat2_title: 'Release emotions',
-    feat2_p: 'Failures are also part of the journey. Share what\'s hard.',
-    feat3_title: 'See progress',
-    feat3_p: 'Over time, you will notice how far you have come.',
-    feat4_title: 'Be part of the community',
-    feat4_p: 'Read, get inspired, support others.',
-    demo_title: 'Your personal space for growth',
-    demo_p: 'Write about failures, doubts, victories and small steps. Here you will find support and motivation.',
-    preview_title: '▤ My notes',
-    prev_date1: 'April 12, 2025', prev_title1: 'Failed again...', prev_p1: 'I failed the interview today. But it\'s also an experience.',
-    prev_date2: 'April 8, 2025', prev_title2: 'Plans and reality', prev_p2: 'It happens. I\'ll try again tomorrow.',
-    prev_date3: 'April 3, 2025', prev_title3: 'Even this is experience', prev_p3: 'I learned what not to do.',
-    quote: '"Failure is not the end, just another chapter of the story" ♡',
-    cta_title: 'Your path doesn\'t have to be perfect',
-    cta_p: 'Every mistake, every small victory and every new day is part of your story.',
-    cta_btn: 'Start your story →',
-    footer_desc: 'Sometimes failure is also a victory.<br>Just in a different form.',
-    footer_nav: 'Home  About  Community  Contacts',
-    footer_copy: '© 2025 Growth Diary',
-    cab_title: 'My Cabinet',
-    side_notes: 'My notes',
-    side_comm: 'Community',
-    side_settings: 'Settings',
-    side_profile: 'Profile',
-    side_auth: 'Log in / Register',
-    notes_title: 'My notes',
-    notes_new: '+ New note',
-    notes_empty_title: 'It\'s empty here',
-    notes_empty_p: 'Create your first note. Don\'t be afraid to be yourself.',
-    notes_open: 'Open',
-    notes_delete: 'Delete',
-    notes_edit: 'Edit note',
-    notes_create: 'New note',
-    notes_back: '← Back',
-    notes_title_lbl: 'Note title',
-    notes_title_ph: 'For example: My today',
-    notes_cat_lbl: 'Category',
-    notes_text_lbl: 'Note text',
-    notes_text_ph: 'Write everything on your mind...',
-    notes_width_lbl: 'Text width: ',
-    notes_save: 'Save note',
-    notes_cancel: 'Cancel',
-    cat_personal: 'Personal',
-    cat_work: 'Work',
-    cat_study: 'Study',
-    cat_life: 'Everyday life',
-    cat_growth: 'Development',
-    cat_other: 'Other',
-    comm_title: 'Community',
-    comm_new: '+ Share story',
-    comm_desc: 'Here you can share failures, ask questions and support each other.',
-    comm_empty_title: 'You can be the first!',
-    comm_empty_p: 'Tell your story and ask for advice.',
-    comm_support: '♡ Support / Comments',
-    comm_post_title: 'My story',
-    comm_post_lbl_title: 'Title',
-    comm_post_ph_title: 'What happened?',
-    comm_post_lbl_text: 'Tell your story',
-    comm_post_ph_text: 'Don\'t be afraid to tell honestly...',
-    comm_post_lbl_q: 'What advice do you need?',
-    comm_post_ph_q: 'For example: What would you do?',
-    comm_post_pub: 'Publish',
-    comm_post_back: 'Back',
-    set_title: 'Settings',
-    set_main: 'Main settings',
-    set_lang: 'Interface language',
-    set_lang_ru: 'Русский',
-    set_lang_en: 'English',
-    set_save_lang: 'Save language',
-    set_edit_prof: 'Edit profile',
-    set_nick: 'Nickname',
-    set_email: 'Email',
-    set_bio: 'About me',
-    set_save_changes: 'Save changes',
-    prof_title: 'My profile',
-    prof_no_email: 'Email not specified',
-    prof_no_bio: 'Nothing told about yourself yet.',
-    prof_edit: 'Edit profile',
-    auth_welcome: 'Welcome ♡',
-    auth_desc: 'Your space for growth.',
-    auth_login_btn: 'Log in',
-    auth_reg_btn: 'Register',
-    auth_nick: 'Nickname',
-    auth_nick_ph: 'What should I call you?',
-    auth_email: 'Email',
-    auth_pass: 'Password',
-    auth_pass_ph: 'Enter password',
-    auth_submit_login: 'Log in to account',
-    auth_submit_reg: 'Create account',
-    auth_demo_note: 'Demo form. Real registration requires an auth server.',
-    alert_title: 'Think of a note title',
-    alert_del: 'Delete this note?',
-    alert_pub: 'Fill in the title and story text',
-    alert_nick: 'Enter a nickname',
-    alert_saved: 'Settings saved!',
-    alert_lang_ru: 'Выбран русский язык. Для полноценной смены языка потребуется добавить переводы.',
-    alert_lang_en: 'English selected. Full translation needs to be added.',
-    alert_invalid_auth: 'Enter a valid email and password (at least 6 characters)',
-    alert_auth_success: 'Demo login completed!',
-    alert_reg_success: 'Profile data saved!',
-    comm_prompt: 'Write words of support or your advice:',
-    guest: 'Guest'
-  }
-};
-
-let currentLang = localStorage.getItem('growth_language') || 'ru';
-const t = (key) => i18n[currentLang][key] || key;
-
-function applyTranslations() {
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (i18n[currentLang][key]) {
-      el.innerHTML = i18n[currentLang][key];
-    }
-  });
-  const langSelect = $('language');
-  if (langSelect) langSelect.value = currentLang;
-}
-
-// --- Core Logic ---
-function loadJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-let notes = loadJSON('growth_notes', []);
-let posts = loadJSON('growth_posts', []);
-let user = loadJSON('growth_user', { nickname: 'Гость', email: '' });
-let previousPage = 'notes';
-
-function saveNotes() { localStorage.setItem('growth_notes', JSON.stringify(notes)); }
-function savePosts() { localStorage.setItem('growth_posts', JSON.stringify(posts)); }
-function saveUser()  { localStorage.setItem('growth_user',  JSON.stringify(user));  }
-
-function animatePage() {
-  const p = $('page');
-  if (!p) return;
-  p.classList.remove('fade-in');
-  void p.offsetWidth;
-  p.classList.add('fade-in');
-}
-
-function animateApp() {
-  const app = $('app');
-  if (!app) return;
-  app.classList.remove('fade-in');
-  void app.offsetWidth;
-  app.classList.add('fade-in');
-}
-
-function updateAuthUI() {
-  const slot = $('auth-slot');
-  if (slot) {
-    if (user.loggedIn) {
-      const initial = (user.nickname || 'G').trim().charAt(0).toUpperCase() || 'G';
-      slot.innerHTML = `<button class="avatar-btn" onclick="openApp('profile')" title="${escapeAttr(user.nickname)}">${escapeHTML(initial)}</button>`;
-    } else {
-      slot.innerHTML = `<button class="auth-btn" onclick="showAuth()" data-i18n="nav_login">${t('nav_login')}</button>`;
-    }
-  }
-  const sideAuth = $('sidebar-auth');
-  if (sideAuth) {
-    sideAuth.style.display = user.loggedIn ? 'none' : '';
-    sideAuth.innerHTML = `&#8618;&#65038; <span data-i18n="side_auth">${t('side_auth')}</span>`;
-  }
-}
-
-function openApp(page = 'notes') {
-  $('landing').style.display = 'none';
-  $('app').style.display = 'block';
-  showPage(page);
-  window.scrollTo(0, 0);
-  animateApp();
-}
-
-function goBack() {
-  $('app').style.display = 'none';
-  $('landing').style.display = 'block';
-  const l = $('landing');
-  l.classList.remove('fade-in');
-  void l.offsetWidth;
-  l.classList.add('fade-in');
-  window.scrollTo(0, 0);
-}
-
-function showPage(name, button) {
-  previousPage = name;
-
-  document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
-  if (button) {
-    button.classList.add('active');
-  } else {
-    const match = [...document.querySelectorAll('.side-btn')].find(b => (b.getAttribute('onclick') || '').includes(`'${name}'`));
-    if (match) match.classList.add('active');
-  }
-
-  if (name === 'notes')     renderNotes();
-  if (name === 'community') renderCommunity();
-  if (name === 'settings')  renderSettings();
-  if (name === 'profile')   renderProfile();
-}
-
-function getCategoryName(cat) {
-  const map = {
-    'Личное': 'cat_personal',
-    'Работа': 'cat_work',
-    'Учёба': 'cat_study',
-    'Быт': 'cat_life',
-    'Развитие': 'cat_growth',
-    'Другое': 'cat_other'
-  };
-  return t(map[cat] || 'cat_other');
-}
-
-function renderNotes() {
-  $('page').innerHTML = `
-    <div class="topline">
-      <h1>${t('notes_title')}</h1>
-      <button class="primary" onclick="newNote()">${t('notes_new')}</button>
-    </div>
-    <div id="notes-list"></div>
-  `;
-
-  const list = $('notes-list');
-
-  if (notes.length === 0) {
-    list.innerHTML = `<div class="empty">♡<h2 class="hand">${t('notes_empty_title')}</h2><p>${t('notes_empty_p')}</p></div>`;
-    animatePage();
-    return;
-  }
-
-  list.innerHTML = notes.map((n, i) => `
-    <div class="card">
-      <div class="topline">
-        <small style="color:var(--muted)">${n.date}</small>
-        <span class="tag">${getCategoryName(n.category || 'Личное')}</span>
-      </div>
-      <h3>${escapeHTML(n.title)}</h3>
-      <p>${escapeHTML(n.text.slice(0, 180))}${n.text.length > 180 ? '...' : ''}</p>
-      <button class="secondary" onclick="editNote(${i})">${t('notes_open')}</button>
-      <button class="secondary" onclick="deleteNote(${i})">${t('notes_delete')}</button>
-    </div>
-  `).join('');
-
-  animatePage();
-}
-
-function newNote() { editNote(-1); }
-
-function editNote(index) {
-  const note = index === -1
-    ? { title: '', text: '', category: 'Личное', width: 100 }
-    : notes[index];
-
-  const categories = ['Личное','Работа','Учёба','Быт','Развитие','Другое'];
-
-  $('page').innerHTML = `
-    <div class="editor">
-      <div class="topline">
-        <h1>${index === -1 ? t('notes_create') : t('notes_edit')}</h1>
-        <button class="secondary" onclick="showPage('notes')">${t('notes_back')}</button>
-      </div>
-
-      <label>${t('notes_title_lbl')}</label>
-      <input id="note-title" maxlength="100" placeholder="${t('notes_title_ph')}" value="${escapeAttr(note.title)}">
-
-      <label>${t('notes_cat_lbl')}</label>
-      <select id="note-category">
-        ${categories.map(c => `<option value="${c}" ${note.category === c ? 'selected' : ''}>${getCategoryName(c)}</option>`).join('')}
-      </select>
-
-      <label>${t('notes_text_lbl')}</label>
-      <textarea id="note-text" style="width:${note.width || 100}%;max-width:100%" placeholder="${t('notes_text_ph')}">${escapeHTML(note.text)}</textarea>
-
-      <label>${t('notes_width_lbl')}<span id="width-value">${note.width || 100}%</span></label>
-      <input type="range" min="40" max="100" value="${note.width || 100}" id="note-width" oninput="changeWidth(this.value)">
-
-      <div class="editor-actions">
-        <button class="primary" onclick="saveNote(${index})">${t('notes_save')}</button>
-        <button class="secondary" onclick="showPage('notes')">${t('notes_cancel')}</button>
-      </div>
-    </div>
-  `;
-
-  animatePage();
-}
-
-function changeWidth(value) {
-  $('width-value').textContent = value + '%';
-  $('note-text').style.width = value + '%';
-}
-
-function saveNote(index) {
-  const title    = $('note-title').value.trim();
-  const text     = $('note-text').value;
-  const category = $('note-category').value;
-  const width    = Number($('note-width').value);
-
-  if (!title) {
-    alert(t('alert_title'));
-    return;
-  }
-
-  const note = {
-    title, text, category, width,
-    date: new Date().toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US')
-  };
-
-  if (index === -1) notes.unshift(note);
-  else notes[index] = note;
-
-  saveNotes();
-  showPage('notes');
-}
-
-function deleteNote(index) {
-  if (confirm(t('alert_del'))) {
-    notes.splice(index, 1);
-    saveNotes();
-    showPage('notes');
-  }
-}
-
-function renderCommunity() {
-  $('page').innerHTML = `
-    <div class="topline">
-      <h1>${t('comm_title')}</h1>
-      <button class="primary" onclick="newPost()">${t('comm_new')}</button>
-    </div>
-    <p style="color:var(--muted)">${t('comm_desc')}</p>
-    <div id="posts-list"></div>
-  `;
-
-  if (posts.length === 0) {
-    $('posts-list').innerHTML = `<div class="empty"><h2 class="hand">${t('comm_empty_title')}</h2><p>${t('comm_empty_p')}</p></div>`;
-    animatePage();
-    return;
-  }
-
-  $('posts-list').innerHTML = posts.map((p, i) => `
-    <div class="card">
-      <small style="color:var(--muted)">${escapeHTML(p.nickname)} · ${p.date}</small>
-      <h3>${escapeHTML(p.title)}</h3>
-      <p>${escapeHTML(p.text)}</p>
-      <button class="secondary" onclick="commentPost(${i})">${t('comm_support')} (${p.comments.length})</button>
-      <div id="comments-${i}">
-        ${p.comments.map(c => `<p>♡ <b>${escapeHTML(c.name)}</b>: ${escapeHTML(c.text)}</p>`).join('')}
-      </div>
-    </div>
-  `).join('');
-
-  animatePage();
-}
-
-function newPost() {
-  $('page').innerHTML = `
-    <div class="card">
-      <h1>${t('comm_post_title')}</h1>
-      <label>${t('comm_post_lbl_title')}</label>
-      <input id="post-title" placeholder="${t('comm_post_ph_title')}">
-      <label>${t('comm_post_lbl_text')}</label>
-      <textarea id="post-text" placeholder="${t('comm_post_ph_text')}"></textarea>
-      <label>${t('comm_post_lbl_q')}</label>
-      <input id="post-question" placeholder="${t('comm_post_ph_q')}">
-      <button class="primary" onclick="publishPost()">${t('comm_post_pub')}</button>
-      <button class="secondary" onclick="showPage('community')">${t('comm_post_back')}</button>
-    </div>
-  `;
-
-  animatePage();
-}
-
-function publishPost() {
-  const title    = $('post-title').value.trim();
-  const text     = $('post-text').value.trim();
-  const question = $('post-question').value.trim();
-
-  if (!title || !text) {
-    alert(t('alert_pub'));
-    return;
-  }
-
-  posts.unshift({
-    title, text, question,
-    nickname: user.nickname || t('guest'),
-    date: new Date().toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US'),
-    comments: []
-  });
-
-  savePosts();
-  showPage('community');
-}
-
-function commentPost(index) {
-  const text = prompt(t('comm_prompt'));
-  if (!text || !text.trim()) return;
-
-  posts[index].comments.push({
-    name: user.nickname || t('guest'),
-    text: text.trim()
-  });
-
-  savePosts();
-  showPage('community');
-}
-
-function renderSettings() {
-  $('page').innerHTML = `
-    <h1>${t('set_title')}</h1>
-    <div class="card">
-      <h3>${t('set_main')}</h3>
-      <label>${t('set_lang')}</label>
-      <select id="language">
-        <option value="ru" ${currentLang === 'ru' ? 'selected' : ''}>${t('set_lang_ru')}</option>
-        <option value="en" ${currentLang === 'en' ? 'selected' : ''}>${t('set_lang_en')}</option>
-      </select>
-      <button class="primary" onclick="changeLanguage()">${t('set_save_lang')}</button>
-    </div>
-    <div class="card">
-      <h3>${t('set_edit_prof')}</h3>
-      <label>${t('set_nick')}</label>
-      <input id="setting-nickname" value="${escapeAttr(user.nickname)}">
-      <label>${t('set_email')}</label>
-      <input id="setting-email" type="email" value="${escapeAttr(user.email)}">
-      <label>${t('set_bio')}</label>
-      <textarea id="setting-bio">${escapeHTML(user.bio || '')}</textarea>
-      <button class="primary" onclick="saveSettings()">${t('set_save_changes')}</button>
-    </div>
-  `;
-
-  animatePage();
-}
-
-function saveSettings() {
-  const nickname = $('setting-nickname').value.trim();
-  const email    = $('setting-email').value.trim();
-
-  if (!nickname) {
-    alert(t('alert_nick'));
-    return;
-  }
-
-  user.nickname = nickname;
-  user.email = email;
-  user.bio   = $('setting-bio').value;
-
-  saveUser();
-  updateAuthUI();
-  alert(t('alert_saved'));
-  showPage('settings');
-}
-
-function changeLanguage() {
-  const lang = $('language').value;
-  currentLang = lang;
-  localStorage.setItem('growth_language', lang);
-  
-  applyTranslations();
-  updateAuthUI();
-  showPage(previousPage);
-}
-
-function renderProfile() {
-  $('page').innerHTML = `
-    <h1>${t('prof_title')}</h1>
-    <div class="card">
-      <div class="profile-avatar">🐈‍⬛</div>
-      <h2>${escapeHTML(user.nickname)}</h2>
-      <p>${escapeHTML(user.email || t('prof_no_email'))}</p>
-      <p>${escapeHTML(user.bio || t('prof_no_bio'))}</p>
-      <button class="primary" onclick="showPage('settings')">${t('prof_edit')}</button>
-    </div>
-  `;
-
-  animatePage();
-}
-
-function showAuth() {
-  $('landing').style.display = 'none';
-  $('app').style.display = 'block';
-
-  $('page').innerHTML = `
-    <div class="auth-wrap">
-      <button class="back" onclick="showPage('notes')">←</button>
-      <h1>${t('auth_welcome')}</h1>
-      <p style="color:var(--muted)">${t('auth_desc')}</p>
-      <div style="display:flex;gap:10px">
-        <button class="secondary" onclick="authMode('login')">${t('auth_login_btn')}</button>
-        <button class="secondary" onclick="authMode('register')">${t('auth_reg_btn')}</button>
-      </div>
-
-      <div id="auth-fields"></div>
-    </div>
-  `;
-
-  authMode('register');
-  animatePage();
-}
-
-function authMode(mode) {
-  $('auth-fields').innerHTML = `
-    <label>${t('auth_nick')}</label>
-    <input id="auth-name" placeholder="${t('auth_nick_ph')}" value="${escapeAttr(user.nickname === 'Гость' || user.nickname === 'Guest' ? '' : user.nickname)}">
-    <label>${t('auth_email')}</label>
-    <input id="auth-email" type="email" placeholder="example@mail.com" value="${escapeAttr(user.email)}">
-    <label>${t('auth_pass')}</label>
-    <input id="auth-password" type="password" placeholder="${t('auth_pass_ph')}">
-    <button class="primary" onclick="submitAuth('${mode}')">
-      ${mode === 'login' ? t('auth_submit_login') : t('auth_submit_reg')}
-    </button>
-    <p style="font-size:11px;color:var(--muted)">
-      ${t('auth_demo_note')}
-    </p>
-  `;
-}
-
-function submitAuth(mode) {
-  const nickname = $('auth-name').value.trim();
-  const email    = $('auth-email').value.trim();
-  const password = $('auth-password').value;
-
-  if (!email || !email.includes('@') || !password || password.length < 6) {
-    alert(t('alert_invalid_auth'));
-    return;
-  }
-
-  if (mode === 'register' && !nickname) {
-    alert(t('alert_nick'));
-    return;
-  }
-
-  if (nickname) user.nickname = nickname;
-  user.email = email;
-  user.loggedIn = true;
-
-  saveUser();
-  updateAuthUI();
-  alert(mode === 'login' ? t('alert_auth_success') : t('alert_reg_success'));
-  showPage('notes');
-}
-
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[c]);
-}
-
-function escapeAttr(value) { return escapeHTML(value); }
-
-// Initialization
-applyTranslations();
-updateAuthUI();
-</script>
-
+    <div id="progress-bar"></div>
+
+    <header>
+        <div class="container nav-inner">
+            <a href="#" class="logo">Дневник<span>.</span>роста</a>
+            <div class="nav-links">
+                <a href="#why">Актуальность</a>
+                <a href="#method">Создание</a>
+                <a href="#stories">Примеры</a>
+                <a href="#collaboration">Коллаборация</a>
+                <a href="#analogs">Референсы</a>
+                <a href="#conclusions">Выводы</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 01. ТЕМА, ПРОБЛЕМА И АУДИТОРИЯ -->
+    <section class="hero container reveal">
+        <div class="hero-grid">
+            <span class="section-num">01. Тема, проблема и аудитория</span>
+            <h1>Как платформа для фиксации провалов помогает трансформировать <em>неудачу</em> в опыт?</h1>
+            <p>Одностраничный сайт-исследование проекта «Дневник роста». Мы собрали материалы, изучили проблему изоляции и последовательно пришли к выводу: честность с собой — это навык, который можно развить.</p>
+            <div>
+                <a href="#stories" class="btn-primary">Смотреть примеры</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 02. АКТУАЛЬНОСТЬ И ИССЛЕДОВАНИЕ -->
+    <section id="why" class="container reveal">
+        <div class="grid-2">
+            <div class="text-block">
+                <span class="section-num">02. Актуальность и исследование</span>
+                <h2 class="section-title">Культура успеха создает изоляцию</h2>
+                <p>Социальные сети приучили нас демонстрировать только идеальные результаты. В результате любой провал воспринимается как стигма, а не как естественная часть процесса обучения.</p>
+                <p>Исследования в области психологии показывают, что вербализация негативного опыта снижает внутреннее напряжение. Наш проект решает проблему отсутствия безопасного пространства для таких высказываний.</p>
+            </div>
+            <div>
+                <span class="section-num">01. Аудитория лендинга</span>
+                <div class="aud-list">
+                    <div class="aud-item">
+                        <h4>Перфекционистам</h4>
+                        <p>Которые боятся начать дело, чтобы не ошибиться. Им нужна среда, где ошибка не равна провалу.</p>
+                    </div>
+                    <div class="aud-item">
+                        <h4>Людям в выгорании</h4>
+                        <p>Которым необходимо безопасное место, чтобы выплеснуть переживания без страха осуждения.</p>
+                    </div>
+                    <div class="aud-item">
+                        <h4>Ищущим поддержку</h4>
+                        <p>Которые хотят понять, что они не одиноки, читая честные истории других участников.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04. СПОСОБ СОЗДАНИЯ САЙТА -->
+    <section id="method" class="container reveal">
+        <span class="section-num">04. Способ создания сайта</span>
+        <h2 class="section-title">Как сделан лендинг</h2>
+        <p class="section-desc">Мы сознательно отказались от конструкторов: для исследования важен полный контроль над типографикой, анимацией и офлайн-доступностью.</p>
+
+        <div class="method-grid">
+            <div class="method-card">
+                <div class="method-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                        <line x1="14" y1="4" x2="10" y2="20"></line>
+                    </svg>
+                </div>
+                <h4>Ручной код</h4>
+                <p>Один самодостаточный HTML-файл с CSS и JavaScript. Никаких внешних зависимостей — стили, иконки и иллюстрации встроены в страницу.</p>
+            </div>
+            <div class="method-card">
+                <div class="method-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                        <path d="M2 12h20"></path>
+                    </svg>
+                </div>
+                <h4>Офлайн-доступность</h4>
+                <p>Все SVG-иллюстрации — векторные и встроены в разметку. Страница корректно отображается даже при отключённом интернете (кроме веб-шрифтов, которые подгружаются из Google Fonts).</p>
+            </div>
+            <div class="method-card">
+                <div class="method-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20"></path>
+                        <path d="M2 12h20"></path>
+                        <path d="M4.93 4.93l14.14 14.14"></path>
+                        <path d="M19.07 4.93L4.93 19.07"></path>
+                    </svg>
+                </div>
+                <h4>Обоснование выбора</h4>
+                <p>Изначально планировали Tilda, но для исследования нужен был контроль над каждой строкой текста, кастомной анимацией появления и интерактивным прогресс-баром. Поэтому перешли на ручной код.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05. СТРУКТУРА ЛЕНДИНГА-ИССЛЕДОВАНИЯ -->
+    <section id="effects" class="container reveal">
+        <span class="section-num">05. Структура лендинга-исследования</span>
+        <h2 class="section-title">Три эффекта честности</h2>
+        <p class="section-desc">Наш продукт базируется на трех психологических эффектах, которые подтверждаются исследованиями. Мы визуализировали их в интерфейсе.</p>
+        
+        <div class="effects-grid">
+            <div class="effect-card">
+                <h3>1. Разгрузка</h3>
+                <p>Запись работает как канал для выплеска переживаний. Выпустив пар, пользователь освобождает место для рациональных решений.</p>
+            </div>
+            <div class="effect-card">
+                <h3>2. Прогресс</h3>
+                <p>Архив записей позволяет сопоставить ранние реакции с нынешними и увидеть личную динамику.</p>
+                <div class="chart-mockup">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+            <div class="effect-card">
+                <h3>3. Сопричастность</h3>
+                <p>Чтение чужих историй в сообществе снижает чувство изоляции и показывает, что сложности универсальны.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 (продолжение). ПРИМЕРЫ, ИСТОРИИ И ИССЛЕДОВАНИЯ -->
+    <section id="stories" class="container reveal">
+        <span class="section-num">05. Материалы и наблюдения</span>
+        <h2 class="section-title">Визуализация пользовательского опыта</h2>
+        <p class="section-desc">Как выглядят реальные записи. Мы нарисовали абстрактные иллюстрации, отражающие эмоциональный путь пользователя.</p>
+
+        <div class="stories-wrapper">
+            <div class="story-card">
+                <div>
+                    <svg viewBox="0 0 100 100" class="svg-illustration">
+                        <path class="svg-line" d="M20,80 C60,80 10,20 50,20 C90,20 40,80 80,80" />
+                        <path class="svg-accent" d="M20,20 Q50,20 80,20" />
+                        <circle cx="80" cy="20" r="4" fill="#C5856F" />
+                    </svg>
+                </div>
+                <div class="story-text">
+                    <h4>От тревоги к ясности</h4>
+                    <p>«Сегодня провалил важную презентацию. Запнулся на первом слайде. Было дикое желание исчезнуть. Но я выдохнул, признал ошибку и предложил созвониться завтра. Клиент согласился. Записал это здесь, чтобы отпустить».</p>
+                </div>
+            </div>
+
+            <div class="story-card">
+                <div>
+                    <svg viewBox="0 0 100 100" class="svg-illustration">
+                        <path class="svg-line" d="M10,90 L10,70 L30,70 L30,50 L50,50 L50,30 L70,30 L70,10 L90,10" />
+                        <circle cx="90" cy="10" r="4" fill="#C5856F" />
+                        <path class="svg-accent" d="M10,90 L90,10" stroke-dasharray="4 4" />
+                    </svg>
+                </div>
+                <div class="story-text">
+                    <h4>Принятие ошибки как ступени</h4>
+                    <p>«Опять сорвался на близкого человека из-за ерунды. Чувствую вину. Записываю это, чтобы не забыть: моя усталость — не его вина. Завтра первым делом извинюсь. Смотрю на прошлые записи — раньше я винил всех вокруг».</p>
+                </div>
+            </div>
+
+            <div class="story-card">
+                <div>
+                    <svg viewBox="0 0 100 100" class="svg-illustration">
+                        <circle cx="50" cy="50" r="4" fill="#F2F0EB" />
+                        <circle cx="20" cy="20" r="4" fill="#F2F0EB" />
+                        <circle cx="80" cy="20" r="4" fill="#F2F0EB" />
+                        <circle cx="20" cy="80" r="4" fill="#F2F0EB" />
+                        <circle cx="80" cy="80" r="4" fill="#F2F0EB" />
+                        <path class="svg-accent" d="M50,50 L20,20 M50,50 L80,20 M50,50 L20,80 M50,50 L80,80" opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="story-text">
+                    <h4>Конец изоляции</h4>
+                    <p>«Прочитал записи другого участника. Он пишет о том же страхе, что и я. Раньше мне казалось, что я один такой "неудачник". Теперь я понимаю, что сложности универсальны, и поддержка сообщества реально помогает».</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="font-family: var(--font-serif); font-size: 2.2rem; margin-top: 100px; margin-bottom: 16px; font-weight: 500;">Научная база проекта</h3>
+        <p class="section-desc">Мы опираемся на доказательную психологию. Вот ключевые работы, которые легли в основу «Дневника роста».</p>
+
+        <div class="research-grid">
+            <a href="https://pubmed.ncbi.nlm.nih.gov/11045774/" target="_blank" class="research-card">
+                <div class="research-meta">
+                    <span class="research-badge">Психология</span>
+                    <span class="research-year">1999</span>
+                </div>
+                <h4>Forming a story: the health benefits of narrative</h4>
+                <p>Джеймс Пеннебейкер доказал, что написание истории о личных переживаниях в течение 15 минут в день улучшает психическое здоровье. Формирование нарратива помогает организовывать эмоции.</p>
+                <span class="research-link-text">Читать исследование</span>
+            </a>
+            <a href="https://www.sciencedirect.com/science/article/abs/pii/S0732118X26000127" target="_blank" class="research-card">
+                <div class="research-meta">
+                    <span class="research-badge">Терапия</span>
+                    <span class="research-year">2026</span>
+                </div>
+                <h4>Expressive writing in the light of integral psychology</h4>
+                <p>Обзор подтверждает: экспрессивное письмо снижает руминацию (навязчивые мысли) и улучшает эмоциональную регуляцию. Молчание о травмирующем опыте — патогенный фактор.</p>
+                <span class="research-link-text">Читать исследование</span>
+            </a>
+            <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0308928" target="_blank" class="research-card">
+                <div class="research-meta">
+                    <span class="research-badge">Систематический обзор</span>
+                    <span class="research-year">2025</span>
+                </div>
+                <h4>Positive expressive writing interventions</h4>
+                <p>Мета-анализ 51 исследования показал, что позитивные практики письма (благодарность) стабильно улучшают благополучие. Это подтверждает эффективность дневниковых практик.</p>
+                <span class="research-link-text">Читать исследование</span>
+            </a>
+            <a href="https://ouci.dntb.gov.ua/en/?backlinks_to=10.3389/fmars.2020.00583" target="_blank" class="research-card">
+                <div class="research-meta">
+                    <span class="research-badge">Сообщество</span>
+                    <span class="research-year">2022</span>
+                </div>
+                <h4>Sharing stories of failure should be normalized</h4>
+                <p>Авторы утверждают, что обмен историями о неудачах должен быть нормой. Это улучшает результаты и поддерживает психическое здоровье сообщества.</p>
+                <span class="research-link-text">Читать исследование</span>
+            </a>
+        </div>
+    </section>
+
+    <!--  КОЛЛАБОРАЦИЯ -->
+    <section id="collaboration" class="container reveal">
+        <span class="section-num"> Коллаборация и роли</span>
+        <h2 class="section-title">Работа в тандеме</h2>
+        <p class="section-desc">Проект создан совместными усилиями двух специалистов. Ниже — распределение ролей и конкретный вклад каждого.</p>
+
+        <div class="collab-grid">
+            <!-- SVG-образ графического дизайнера (офлайн) -->
+            <div class="collab-illustration">
+                <svg viewBox="0 0 300 300" class="designer-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Иллюстрация: графический дизайнер за работой с планшетом и стилусом">
+                    <!-- Фоновые окружности -->
+                    <circle cx="150" cy="150" r="140" fill="none" stroke="#2E2D2C" stroke-width="1"/>
+                    <circle cx="150" cy="150" r="125" fill="none" stroke="#2E2D2C" stroke-width="0.5" stroke-dasharray="3 5"/>
+                    
+                    <!-- Плавающие элементы дизайна: Pen Tool -->
+                    <g transform="translate(45, 60)" opacity="0.55">
+                        <path d="M0,0 L10,20 L5,20 L5,26 L-5,26 L-5,20 L-10,20 Z" fill="none" stroke="#C5856F" stroke-width="1.2" stroke-linejoin="round"/>
+                        <circle cx="0" cy="28" r="1.5" fill="#C5856F"/>
+                    </g>
+                    <!-- Цветовые свотчи -->
+                    <g transform="translate(232, 58)" opacity="0.65">
+                        <rect x="0" y="0" width="10" height="10" fill="#C5856F"/>
+                        <rect x="0" y="12" width="10" height="10" fill="none" stroke="#C5856F" stroke-width="1"/>
+                        <rect x="0" y="24" width="10" height="10" fill="none" stroke="#C5856F" stroke-width="1"/>
+                    </g>
+                    <!-- Кривая Безье -->
+                    <g transform="translate(50, 240)" opacity="0.45">
+                        <path d="M0,20 Q20,-10 40,20" fill="none" stroke="#C5856F" stroke-width="1"/>
+                        <circle cx="0" cy="20" r="3" fill="#C5856F"/>
+                        <circle cx="40" cy="20" r="3" fill="#C5856F"/>
+                    </g>
+                    <!-- Перекрестие / alignment -->
+                    <g transform="translate(235, 235)" opacity="0.45">
+                        <line x1="0" y1="6" x2="12" y2="6" stroke="#C5856F" stroke-width="1"/>
+                        <line x1="6" y1="0" x2="6" y2="12" stroke="#C5856F" stroke-width="1"/>
+                    </g>
+                    
+                    <!-- Голова -->
+                    <circle cx="130" cy="110" r="28" fill="none" stroke="#F2F0EB" stroke-width="1.5"/>
+                    <!-- Волосы -->
+                    <path d="M102,110 Q102,78 130,78 Q158,78 158,105" fill="none" stroke="#F2F0EB" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- Глаза -->
+                    <circle cx="120" cy="108" r="2" fill="#F2F0EB"/>
+                    <circle cx="140" cy="108" r="2" fill="#F2F0EB"/>
+                    <!-- Очки дизайнера -->
+                    <circle cx="120" cy="108" r="7" fill="none" stroke="#C5856F" stroke-width="1" opacity="0.75"/>
+                    <circle cx="140" cy="108" r="7" fill="none" stroke="#C5856F" stroke-width="1" opacity="0.75"/>
+                    <line x1="127" y1="108" x2="133" y2="108" stroke="#C5856F" stroke-width="1" opacity="0.75"/>
+                    
+                    <!-- Корпус -->
+                    <path d="M85,220 Q85,155 130,150 Q175,155 175,220" fill="none" stroke="#F2F0EB" stroke-width="1.5" stroke-linecap="round"/>
+                    
+                    <!-- Руки -->
+                    <path d="M100,175 Q85,190 95,212" fill="none" stroke="#F2F0EB" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M165,175 Q185,185 195,200" fill="none" stroke="#F2F0EB" stroke-width="1.5" stroke-linecap="round"/>
+                    
+                    <!-- Планшет на столе -->
+                    <rect x="62" y="220" width="78" height="48" rx="4" fill="#1A1A1C" stroke="#2E2D2C" stroke-width="1.5"/>
+                    <rect x="70" y="226" width="20" height="18" rx="2" fill="none" stroke="#C5856F" stroke-width="1" opacity="0.65"/>
+                    <line x1="96" y1="231" x2="132" y2="231" stroke="#C5856F" stroke-width="1" opacity="0.55"/>
+                    <line x1="96" y1="237" x2="126" y2="237" stroke="#C5856F" stroke-width="1" opacity="0.55"/>
+                    <line x1="96" y1="243" x2="120" y2="243" stroke="#C5856F" stroke-width="1" opacity="0.55"/>
+                    <line x1="70" y1="253" x2="132" y2="253" stroke="#C5856F" stroke-width="1" opacity="0.3"/>
+                    <line x1="70" y1="259" x2="110" y2="259" stroke="#C5856F" stroke-width="1" opacity="0.3"/>
+                    
+                    <!-- Стилус -->
+                    <line x1="188" y1="196" x2="155" y2="224" stroke="#C5856F" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="188" cy="196" r="2.2" fill="#C5856F"/>
+                    
+                    <!-- Стол -->
+                    <line x1="40" y1="272" x2="260" y2="272" stroke="#2E2D2C" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <div class="collab-text">
+                <h3>Исследование + дизайн = цельный продукт</h3>
+
+                <div class="collab-role">
+                    <h4>Палаткин Алексей — веб-разработчик</h4>
+                    <p><strong>Специальность:</strong> Веб-разработка <br>
+                    <strong>Роль:</strong> сбор и анализ научных источников, формулировка исследовательского вопроса, структура лендинга, вёрстка (HTML/CSS/JS), анимация появления блоков.</p>
+                </div>
+
+                <div class="collab-role">
+                    <h4>Тарасова Евдокия - графический дизайнер</h4>
+                    <p><strong>Специальность:</strong> Графический дизайн <br>
+                    <p><strong>Роль:</strong> визуальная концепция, цветовая палитра, разработка иллюстраций в едином линейном стиле.</p>
+                </div>
+
+                <div class="collab-role">
+                    <h4>Конкретный вклад дизайнера</h4>
+                    <p>Разработал <strong>цветовую систему</strong> (графит #121213, терракота #C5856F, кремовый #F2F0EB), <strong>иерархию заголовков</strong>, <strong>SVG-иллюстрации</strong> для карточек историй и образ дизайнера за работой в блоке коллаборации.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06. АНАЛОГИ И ВИЗУАЛЬНЫЕ РЕФЕРЕНСЫ -->
+    <section id="analogs" class="container reveal">
+        <span class="section-num">06. Аналоги и визуальные референсы</span>
+        <h2 class="section-title">Что мы изучили</h2>
+        <p class="section-desc">Мы проанализировали два прямых аналога и три визуальных референса. Ниже — что именно взяли и чего сознательно избежали.</p>
+
+        <span class="subsection-label">Прямые аналоги</span>
+
+        <div class="analogs-grid">
+            <a href="https://dayoneapp.com/" target="_blank" rel="noopener" class="analog-card">
+                <div class="analog-preview">
+                    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" aria-label="Макет интерфейса Day One">
+                        <rect width="400" height="200" fill="#f5f2ed"/>
+                        <rect width="400" height="24" fill="#e8e3da"/>
+                        <circle cx="14" cy="12" r="4" fill="#e55c54"/>
+                        <circle cx="28" cy="12" r="4" fill="#e5b04a"/>
+                        <circle cx="42" cy="12" r="4" fill="#53c254"/>
+                        <rect x="24" y="46" width="140" height="10" rx="2" fill="#2a2a2a"/>
+                        <rect x="24" y="64" width="90" height="5" rx="1" fill="#999"/>
+                        <rect x="24" y="84" width="170" height="44" rx="6" fill="#ffffff" stroke="#ddd"/>
+                        <rect x="34" y="94" width="70" height="4" rx="1" fill="#333"/>
+                        <rect x="34" y="104" width="140" height="3" rx="1" fill="#999"/>
+                        <rect x="34" y="112" width="110" height="3" rx="1" fill="#999"/>
+                        <rect x="24" y="136" width="170" height="44" rx="6" fill="#ffffff" stroke="#ddd"/>
+                        <rect x="34" y="146" width="60" height="4" rx="1" fill="#333"/>
+                        <rect x="34" y="156" width="130" height="3" rx="1" fill="#999"/>
+                        <rect x="210" y="84" width="166" height="96" rx="8" fill="#ffffff" stroke="#ddd"/>
+                        <rect x="222" y="96" width="142" height="52" rx="4" fill="#f5f2ed"/>
+                        <circle cx="292" cy="122" r="12" fill="none" stroke="#c5856f" stroke-width="2"/>
+                        <rect x="222" y="158" width="90" height="4" rx="1" fill="#333"/>
+                        <rect x="222" y="168" width="120" height="3" rx="1" fill="#999"/>
+                    </svg>
+                </div>
+                <div class="analog-info">
+                    <div class="analog-meta">
+                        <span class="analog-badge">Аналог · Дневник</span>
+                        <span class="analog-domain">dayoneapp.com</span>
+                    </div>
+                    <h4>Day One</h4>
+                    <p>Приложение-дневник с акцентом на таймлайн записей и мягкую пастельную типографику.</p>
+                    <div class="analog-observation">
+                        <strong>Взяли:</strong> карточную структуру записей в блоке историй. <strong>Не взяли:</strong> «радужные» градиенты — они конфликтуют с трагическим тоном материала.
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://reflectly.app/" target="_blank" rel="noopener" class="analog-card">
+                <div class="analog-preview">
+                    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" aria-label="Макет интерфейса Reflectly">
+                        <defs>
+                            <linearGradient id="reflGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#6a5acd"/>
+                                <stop offset="100%" stop-color="#c5856f"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="400" height="200" fill="url(#reflGrad)" opacity="0.15"/>
+                        <rect width="400" height="200" fill="#faf8f4"/>
+                        <rect width="400" height="24" fill="#eee7dd"/>
+                        <circle cx="14" cy="12" r="4" fill="#e55c54"/>
+                        <circle cx="28" cy="12" r="4" fill="#e5b04a"/>
+                        <circle cx="42" cy="12" r="4" fill="#53c254"/>
+                        <circle cx="200" cy="110" r="60" fill="none" stroke="#6a5acd" stroke-width="1" opacity="0.4"/>
+                        <circle cx="200" cy="110" r="40" fill="none" stroke="#c5856f" stroke-width="1" opacity="0.5"/>
+                        <circle cx="200" cy="110" r="20" fill="#6a5acd" opacity="0.25"/>
+                        <circle cx="200" cy="110" r="8" fill="#6a5acd" opacity="0.6"/>
+                        <rect x="100" y="48" width="80" height="8" rx="2" fill="#2a2a2a"/>
+                        <rect x="100" y="62" width="55" height="4" rx="1" fill="#999"/>
+                        <rect x="240" y="150" width="70" height="8" rx="2" fill="#2a2a2a"/>
+                        <rect x="240" y="164" width="48" height="4" rx="1" fill="#999"/>
+                    </svg>
+                </div>
+                <div class="analog-info">
+                    <div class="analog-meta">
+                        <span class="analog-badge">Аналог · AI-дневник</span>
+                        <span class="analog-domain">reflectly.app</span>
+                    </div>
+                    <h4>Reflectly</h4>
+                    <p>AI-дневник с геймификацией, мягкими градиентами и дружелюбным тоном.</p>
+                    <div class="analog-observation">
+                        <strong>Взяли:</strong> акцент на эмоциональный путь пользователя (блок историй). <strong>Не взяли:</strong> геймификацию и «весёлые» цвета — тема провала требует сдержанности и тишины.
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <span class="subsection-label">Визуальные референсы</span>
+
+        <div class="references-grid">
+            <a href="https://linear.app/" target="_blank" rel="noopener" class="analog-card">
+                <div class="analog-preview" style="height:130px;">
+                    <svg viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" aria-label="Референс Linear">
+                        <rect width="300" height="130" fill="#101011"/>
+                        <rect x="20" y="20" width="80" height="6" rx="2" fill="#f2f0eb"/>
+                        <rect x="20" y="34" width="120" height="3" rx="1" fill="#555"/>
+                        <rect x="20" y="50" width="260" height="26" rx="6" fill="#1a1a1c" stroke="#2e2d2c"/>
+                        <circle cx="36" cy="63" r="4" fill="#c5856f"/>
+                        <rect x="48" y="60" width="60" height="4" rx="1" fill="#8e8c86"/>
+                        <rect x="20" y="86" width="125" height="26" rx="6" fill="#1a1a1c" stroke="#2e2d2c"/>
+                        <rect x="34" y="96" width="50" height="4" rx="1" fill="#8e8c86"/>
+                        <rect x="155" y="86" width="125" height="26" rx="6" fill="#1a1a1c" stroke="#2e2d2c"/>
+                        <rect x="169" y="96" width="50" height="4" rx="1" fill="#8e8c86"/>
+                    </svg>
+                </div>
+                <div class="analog-info">
+                    <div class="analog-meta">
+                        <span class="analog-badge">Референс · UI</span>
+                        <span class="analog-domain">linear.app</span>
+                    </div>
+                    <h4>Linear</h4>
+                    <p>Тёмный интерфейс с точной типографикой, тонкими бордерами и акцентным цветом.</p>
+                    <div class="analog-observation">
+                        <strong>Применили:</strong> палитру #121213 + #2E2D2C, терракотовый акцент #C5856F, тонкие границы карточек.
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://press.stripe.com/" target="_blank" rel="noopener" class="analog-card">
+                <div class="analog-preview" style="height:130px;">
+                    <svg viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" aria-label="Референс Stripe Press">
+                        <rect width="300" height="130" fill="#f5f0e6"/>
+                        <rect x="20" y="22" width="160" height="12" rx="2" fill="#1a1a1a"/>
+                        <rect x="20" y="42" width="200" height="4" rx="1" fill="#7a7366"/>
+                        <rect x="20" y="52" width="180" height="4" rx="1" fill="#7a7366"/>
+                        <rect x="20" y="72" width="100" height="3" rx="1" fill="#1a1a1a"/>
+                        <rect x="20" y="84" width="200" height="3" rx="1" fill="#7a7366"/>
+                        <rect x="20" y="92" width="210" height="3" rx="1" fill="#7a7366"/>
+                        <rect x="20" y="100" width="150" height="3" rx="1" fill="#7a7366"/>
+                        <rect x="230" y="22" width="50" height="50" rx="2" fill="#1a1a1a"/>
+                        <rect x="240" y="32" width="30" height="30" rx="1" fill="none" stroke="#c5856f" stroke-width="1"/>
+                    </svg>
+                </div>
+                <div class="analog-info">
+                    <div class="analog-meta">
+                        <span class="analog-badge">Референс · Типографика</span>
+                        <span class="analog-domain">press.stripe.com</span>
+                    </div>
+                    <h4>Stripe Press</h4>
+                    <p>Журнальная типографика: засечный заголовок, широкие поля, печатная иерархия.</p>
+                    <div class="analog-observation">
+                        <strong>Применили:</strong> Playfair Display для заголовков, крупный line-height в цитатах, большие отступы между секциями.
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://arc.net/" target="_blank" rel="noopener" class="analog-card">
+                <div class="analog-preview" style="height:130px;">
+                    <svg viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" aria-label="Референс Arc Browser">
+                        <rect width="300" height="130" fill="#1c1a1f"/>
+                        <rect x="0" y="0" width="80" height="130" fill="#232028"/>
+                        <circle cx="16" cy="16" r="5" fill="#c5856f"/>
+                        <rect x="10" y="34" width="55" height="4" rx="1" fill="#8e8c86"/>
+                        <rect x="10" y="46" width="40" height="4" rx="1" fill="#555"/>
+                        <rect x="10" y="58" width="48" height="4" rx="1" fill="#555"/>
+                        <rect x="10" y="70" width="35" height="4" rx="1" fill="#555"/>
+                        <rect x="95" y="20" width="120" height="10" rx="2" fill="#f2f0eb"/>
+                        <rect x="95" y="38" width="180" height="4" rx="1" fill="#8e8c86"/>
+                        <rect x="95" y="46" width="150" height="4" rx="1" fill="#8e8c86"/>
+                        <rect x="95" y="66" width="190" height="44" rx="6" fill="#26222a" stroke="#332c33"/>
+                        <circle cx="115" cy="88" r="6" fill="#c5856f"/>
+                        <rect x="130" y="84" width="60" height="4" rx="1" fill="#c5856f"/>
+                        <rect x="130" y="92" width="100" height="3" rx="1" fill="#8e8c86"/>
+                    </svg>
+                </div>
+                <div class="analog-info">
+                    <div class="analog-meta">
+                        <span class="analog-badge">Референс · Палитра</span>
+                        <span class="analog-domain">arc.net</span>
+                    </div>
+                    <h4>Arc Browser</h4>
+                    <p>Тёплый тёмный интерфейс с ненавязчивым контрастом и мягким акцентом.</p>
+                    <div class="analog-observation">
+                        <strong>Применили:</strong> кремовый текст #F2F0EB вместо чистого белого, приглушённый серый #8E8C86, «тёплую» темноту вместо синей.
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- 07. ГЛАВНЫЕ ВЫВОДЫ -->
+    <section id="conclusions" class="container reveal">
+        <div class="conclusion-box">
+            <span class="section-num" style="color: #C5856F;">07. Главные выводы</span>
+            <h2>Что показало наше исследование</h2>
+            
+            <div class="conclusion-points">
+                <div class="conclusion-point">
+                    <div class="point-num">01</div>
+                    <div class="point-text">
+                        <strong>Признание снижает тревожность</strong>
+                        Вербализация провала переводит его из разряда "катастрофы" в разряд "задачи". Это доказанный психологический механизм.
+                    </div>
+                </div>
+                <div class="conclusion-point">
+                    <div class="point-num">02</div>
+                    <div class="point-text">
+                        <strong>Архив меняет оптику</strong>
+                        Возвращаясь к старым записям, пользователь видит, как изменился его подход: от импульсивных реакций к осознанному анализу.
+                    </div>
+                </div>
+                <div class="conclusion-point">
+                    <div class="point-num">03</div>
+                    <div class="point-text">
+                        <strong>Сообщество лечит изоляцию</strong>
+                        Чтение историй других людей ломает иллюзию "идеального профиля" и формирует ощущение сопричастности.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 08. ГОТОВЫЙ ЛЕНДИНГ / CTA -->
+    <section class="cta-section container reveal">
+        <span class="section-num">08. Готовый лендинг</span>
+        <h2>Готовы протестировать гипотезу?</h2>
+        <p>Мы предполагаем, что регулярное ведение дневника провалов повышает эмоциональную устойчивость. Проверьте это на себе прямо сейчас.</p>
+        
+        <div class="browser-mockup">
+            <div class="browser-header">
+                <div class="browser-dot"></div>
+                <div class="browser-dot"></div>
+                <div class="browser-dot"></div>
+                <div class="browser-url">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    hamzat2.github.io/dnevnikrosta/
+                </div>
+            </div>
+            <div class="browser-content">
+                <h3>Дневник роста</h3>
+                <p>Ваше безопасное пространство</p>
+            </div>
+        </div>
+
+        <a href="https://hamzat2.github.io/dnevnikrosta/" target="_blank" class="btn-primary" style="font-size: 1rem; padding: 18px 48px;">Создать первую запись</a>
+    </section>
+
+    <!-- 09. ИСТОЧНИКИ -->
+    <footer>
+        <div class="container reveal">
+            <div class="footer-grid">
+                <div>
+                    <span class="section-num">09. Источники</span>
+                    <h3 style="font-family: var(--font-serif); font-size: 2rem; margin-bottom: 24px; font-weight: 500; letter-spacing: -0.5px;">Научный аппарат</h3>
+                    <p style="color: var(--muted); font-size: 0.95rem; font-weight: 300; max-width: 300px;">Все материалы, представленные в исследовании, опираются на рецензируемые научные работы.</p>
+                </div>
+                <div class="sources-grid">
+                    <a href="https://pubmed.ncbi.nlm.nih.gov/11045774/" target="_blank">Pennebaker, J. W. (1999). Forming a story: the health benefits of narrative.</a>
+                    <a href="https://www.sciencedirect.com/science/article/abs/pii/S0732118X26000127" target="_blank">Expressive writing in the light of integral psychology. (2026).</a>
+                    <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0308928" target="_blank">Hoult, L. M., et al. (2025). Positive expressive writing interventions.</a>
+                    <a href="https://zenodo.org/records/21058603" target="_blank">The Role of Reflective Journaling in Mitigating Perceived Stress. (2026).</a>
+                    <a href="https://ouci.dntb.gov.ua/en/?backlinks_to=10.3389/fmars.2020.00583" target="_blank">Cvitanovic, C., et al. (2022). Sharing stories of failure should be normalized.</a>
+                    <a href="https://iaap-journals.onlinelibrary.wiley.com/doi/10.1111/apps.70137" target="_blank">Liao, Y., et al. (2026). How daily work reflection influences exploration behaviour.</a>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <span>© 2026 Проект «Дневник роста»</span>
+                <span>Исследование и дизайн: Палаткин Алексей · графический дизайнер Тарасова Евдокия</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Анимация появления блоков
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 2. Индикатор прогресса
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + '%';
+        });
+    </script>
 </body>
 </html>
